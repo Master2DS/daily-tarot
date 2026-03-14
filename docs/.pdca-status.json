@@ -1,0 +1,463 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-03-14T17:19:58.007Z",
+  "activeFeatures": [
+    "Daily tarrot",
+    "reading",
+    "landing",
+    "result",
+    "limit",
+    "data",
+    "scripts",
+    "second-opinion"
+  ],
+  "primaryFeature": "Daily tarrot",
+  "features": {
+    "Daily tarrot": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:27:51.510Z",
+        "lastUpdated": "2026-03-14T17:19:58.007Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\lib\\claude.ts"
+    },
+    "reading": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:29:43.613Z",
+        "lastUpdated": "2026-03-14T16:50:12.200Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\components\\reading\\CardSpread.tsx"
+    },
+    "landing": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:30:05.050Z",
+        "lastUpdated": "2026-03-14T16:59:12.729Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\components\\landing\\FortunetellerSelect.tsx"
+    },
+    "result": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:32:30.505Z",
+        "lastUpdated": "2026-03-14T17:08:18.644Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\app\\result\\page.tsx"
+    },
+    "limit": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:33:23.719Z",
+        "lastUpdated": "2026-03-14T15:33:23.719Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\app\\limit\\page.tsx"
+    },
+    "data": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T15:37:28.857Z",
+        "lastUpdated": "2026-03-14T15:37:28.857Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\data\\tarot-cards.ts"
+    },
+    "scripts": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T16:00:08.898Z",
+        "lastUpdated": "2026-03-14T16:00:21.499Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\scripts\\gen-rws.js"
+    },
+    "second-opinion": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-03-14T17:07:45.792Z",
+        "lastUpdated": "2026-03-14T17:07:45.792Z"
+      },
+      "lastFile": "C:\\Users\\unee0\\project\\Daily tarrot\\src\\app\\api\\second-opinion\\route.ts"
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-03-14T13:29:55.932Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-03-14T17:19:58.007Z"
+  },
+  "history": [
+    {
+      "timestamp": "2026-03-14T15:27:51.510Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:28:13.678Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:28:43.452Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:28:54.302Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:29:03.900Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:29:43.613Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:30:05.050Z",
+      "feature": "landing",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:30:12.971Z",
+      "feature": "landing",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:30:23.780Z",
+      "feature": "landing",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:30:45.206Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:00.614Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:05.736Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:20.135Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:29.094Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:39.906Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:31:56.093Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:32:23.197Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:32:30.505Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:32:35.905Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:32:42.334Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:32:51.269Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:33:13.578Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:33:23.719Z",
+      "feature": "limit",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:37:28.857Z",
+      "feature": "data",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:38:40.667Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:59:08.558Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T15:59:42.484Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:00:08.898Z",
+      "feature": "scripts",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:00:16.451Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:00:21.499Z",
+      "feature": "scripts",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:00:28.107Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:00:51.397Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:01:10.502Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:01:37.792Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:02:08.073Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:02:56.472Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:05:50.002Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:05:57.696Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:11:59.629Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:21:11.329Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:21:22.437Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:28:30.998Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:46:25.086Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:50:12.200Z",
+      "feature": "reading",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:59:12.729Z",
+      "feature": "landing",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T16:59:43.268Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:07:07.820Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:07:33.514Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:07:45.792Z",
+      "feature": "second-opinion",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:08:18.644Z",
+      "feature": "result",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:15:58.388Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:16:08.142Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:19:10.165Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:19:30.455Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-03-14T17:19:58.007Z",
+      "feature": "Daily tarrot",
+      "phase": "do",
+      "action": "updated"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  /* 별빛타로 테마 컬러 */
+  --background: #0c0a1a;
+  --foreground: #e8e4f0;
+  --primary: #8b5cf6;
+  --primary-light: #a78bfa;
+  --primary-dark: #6d28d9;
+  --accent-gold: #f5c542;
+  --accent-rose: #f472b6;
+  --surface: #1a1730;
+  --surface-light: #252240;
+  --muted: #6b6280;
+  --card-art-nouveau-bg: #1a1040;
+  --card-pastel-bg: #2a2040;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-rose: var(--accent-rose);
+  --color-surface: var(--surface);
+  --color-surface-light: var(--surface-light);
+  --color-muted: var(--muted);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo',
+    'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', sans-serif;
+  min-height: 100dvh;
+}
+
+/* 별/빛 배경 그라데이션 */
+.bg-starlight {
+  background: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, rgba(244, 114, 182, 0.08) 0%, transparent 50%),
+    var(--background);
+}
+
+/* 카드 3D 변환용 */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
