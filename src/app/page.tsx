@@ -108,15 +108,15 @@ function LandingContent() {
               />
             ))}
 
-            {/* 하단 텍스트 */}
+            {/* 텍스트 — 타이틀 바로 아래 */}
             <motion.div
-              className="absolute bottom-20 z-10 text-center"
+              className="absolute left-0 right-0 top-[55%] z-20 text-center"
               animate={{ opacity: phase === "zooming" ? 0 : 1 }}
               transition={{ duration: 0.5 }}
             >
               <motion.p
-                className="text-xs tracking-[0.2em] text-stone-400/70"
-                animate={{ opacity: [0.4, 0.8, 0.4] }}
+                className="text-base font-medium tracking-[0.15em] text-white drop-shadow-lg"
+                animate={{ opacity: [0.6, 1, 0.6] }}
                 transition={{ duration: 3, repeat: Infinity }}
               >
                 화면을 터치하세요

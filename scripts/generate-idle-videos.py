@@ -22,7 +22,7 @@ OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "public", "characters
 CHARACTERS = [
     {
         "name": "luna",
-        "file": "luna_idle.png",
+        "file": "luna_idle_v.png",
         "prompt": (
             "Subtle idle animation of a cute doll-like character with silver hair and white cat ear hat, "
             "sitting on a white round cushion. IMPORTANT: Her eyes are completely hidden under her long bangs "
@@ -37,7 +37,7 @@ CHARACTERS = [
     },
     {
         "name": "kai",
-        "file": "kai_idle.png",
+        "file": "kai_idle_v.png",
         "prompt": (
             "Cinemagraph style. LOCKED TRIPOD SHOT. "
             "The camera is 100% static and fixed. The framing never changes. "
@@ -54,7 +54,7 @@ CHARACTERS = [
     },
     {
         "name": "haneul",
-        "file": "haneul_idle.png",
+        "file": "haneul_idle_v.png",
         "prompt": (
             "Cinemagraph style. LOCKED TRIPOD SHOT — absolutely NO camera movement, NO zoom, NO pan, NO dolly. "
             "The camera is 100% static and fixed. The framing never changes. "
@@ -66,7 +66,7 @@ CHARACTERS = [
     },
     {
         "name": "noa",
-        "file": "noa_idle.png",
+        "file": "noa_idle_v.png",
         "prompt": (
             "Subtle idle animation of a cute doll-like character with blonde braided hair, "
             "pink headphones, and pink pajama outfit, sitting on a white round cushion. "
