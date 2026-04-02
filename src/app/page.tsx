@@ -1,118 +1,137 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { Suspense } from "react";
 import FortunetellerSelect from "@/components/landing/FortunetellerSelect";
-import DeckSelector from "@/components/landing/DeckSelector";
-import type { Category, DeckStyle } from "@/types";
+import type { DeckStyle } from "@/types";
 import { canDrawToday } from "@/lib/daily-limit";
 
-type Phase = "intro" | "select" | "deck";
+type Phase = "intro" | "zooming" | "select";
 
-export default function LandingPage() {
+function LandingContent() {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [category, setCategory] = useState<Category | null>(null);
-  const [deckStyle, setDeckStyle] = useState<DeckStyle>("art_nouveau");
+  const searchParams = useSearchParams();
+  const [phase, setPhase] = useState<Phase>(
+    searchParams.get("phase") === "select" ? "select" : "intro"
+  );
 
-  const handleCategorySelect = (cat: Category) => {
-    setCategory(cat);
-    setPhase("deck");
-  };
+  // 별 파티클 위치를 한번만 생성 (hydration mismatch 방지)
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 25 }, (_, i) => ({
+        id: i,
+        w: 1 + (((i * 7 + 3) % 5) * 0.5),
+        left: ((i * 13 + 7) % 100),
+        top: ((i * 17 + 11) % 100),
+        duration: 2 + ((i * 3) % 4),
+        delay: (i * 0.4) % 3,
+        drift: -15 - ((i * 5) % 25),
+      })),
+    []
+  );
 
-  const handleConfirm = () => {
-    if (!category) return;
+  const handleEnter = useCallback(() => {
+    if (phase !== "intro") return;
+    setPhase("zooming");
+    setTimeout(() => setPhase("select"), 1800);
+  }, [phase]);
+
+  const handleFortunetellerSelect = (deck: DeckStyle) => {
     if (!canDrawToday()) {
       router.push("/limit");
       return;
     }
-    router.push(`/reading?category=${category}&deck=${deckStyle}`);
+    router.push(`/reading?category=daily&deck=${deck}`);
   };
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center overflow-hidden px-2">
-      {/* 배경 파티클 */}
-      {[...Array(6)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="pointer-events-none absolute h-1 w-1 rounded-full bg-primary-light/30"
-          style={{
-            left: `${15 + i * 14}%`,
-            top: `${10 + (i % 3) * 25}%`,
-          }}
-          animate={{
-            opacity: [0.1, 0.6, 0.1],
-            scale: [0.8, 1.4, 0.8],
-            y: [0, -10, 0],
-          }}
-          transition={{
-            duration: 3 + i * 0.7,
-            repeat: Infinity,
-            delay: i * 0.5,
-          }}
-        />
-      ))}
-
+    <main className="relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-[#e8e2db]">
       <AnimatePresence mode="wait">
-        {/* ─── Phase 1: 인트로 ─── */}
-        {phase === "intro" && (
+        {/* ─── Phase 1: 인트로 — 마법진 위 4캐릭터 ─── */}
+        {phase !== "select" && (
           <motion.div
             key="intro"
-            className="flex flex-col items-center px-6 text-center"
-            exit={{ opacity: 0, y: -20 }}
+            className="relative flex h-dvh cursor-pointer flex-col items-center justify-center overflow-hidden"
+            onClick={handleEnter}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
-            {/* 점술사 상점 분위기 */}
-            <motion.p
-              className="mb-6 text-5xl"
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
+            {/* 랜딩 이미지 1장 — PC: 가로100%, 모바일: 세로100% */}
+            <motion.div
+              className="absolute inset-0 flex items-center justify-center overflow-hidden"
+              animate={
+                phase === "zooming"
+                  ? { scale: 2.5, opacity: 0 }
+                  : { scale: 1, opacity: 1 }
+              }
+              transition={
+                phase === "zooming"
+                  ? { duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }
+                  : { duration: 0.3 }
+              }
             >
-              🔮
-            </motion.p>
+              <img
+                src="/characters/landing.webp"
+                alt="TOTD - Tarot of the Day"
+                className="min-h-full min-w-full object-cover"
+              />
+            </motion.div>
 
-            <motion.p
-              className="mb-2 text-lg text-muted/70"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-            >
-              어서 오세요
-            </motion.p>
+            {/* 비네팅 */}
+            <div
+              className="pointer-events-none absolute inset-0 z-[1]"
+              style={{
+                background: "radial-gradient(circle farthest-side at center, transparent 70%, rgba(0,0,0,0.35) 100%)",
+              }}
+            />
 
-            <motion.h1
-              className="mb-3 text-2xl font-bold sm:text-3xl"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.0, duration: 0.6 }}
-            >
-              <span className="bg-gradient-to-r from-primary-light via-accent-gold to-accent-rose bg-clip-text text-transparent">
-                기다리고 있었어요
-              </span>
-            </motion.h1>
+            {/* 떠다니는 별 파티클 */}
+            {stars.map((s) => (
+              <motion.div
+                key={s.id}
+                className="pointer-events-none absolute rounded-full bg-stone-400/30"
+                style={{
+                  width: `${s.w}px`,
+                  height: `${s.w}px`,
+                  left: `${s.left}%`,
+                  top: `${s.top}%`,
+                }}
+                animate={{ opacity: [0, 0.7, 0], y: [0, s.drift, 0] }}
+                transition={{
+                  duration: s.duration,
+                  repeat: Infinity,
+                  delay: s.delay,
+                }}
+              />
+            ))}
 
-            <motion.p
-              className="mb-10 text-sm text-muted/50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.5, duration: 0.6 }}
+            {/* 하단 텍스트 */}
+            <motion.div
+              className="absolute bottom-20 z-10 text-center"
+              animate={{ opacity: phase === "zooming" ? 0 : 1 }}
+              transition={{ duration: 0.5 }}
             >
-              오늘, 어떤 이야기가 궁금하신가요?
-            </motion.p>
+              <motion.p
+                className="text-xs tracking-[0.2em] text-stone-400/70"
+                animate={{ opacity: [0.4, 0.8, 0.4] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              >
+                화면을 터치하세요
+              </motion.p>
+            </motion.div>
 
-            <motion.button
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 2.0, duration: 0.5 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setPhase("select")}
-              className="rounded-full border border-primary/30 bg-primary/10 px-8 py-3 text-sm font-medium text-primary-light transition-colors hover:bg-primary/20"
-            >
-              상점에 들어가기 ✨
-            </motion.button>
+            {/* 줌인 시 화이트아웃 */}
+            {phase === "zooming" && (
+              <motion.div
+                className="pointer-events-none absolute inset-0 z-20 bg-white"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1.2, delay: 0.3, ease: "easeIn" }}
+              />
+            )}
           </motion.div>
         )}
 
@@ -120,96 +139,50 @@ export default function LandingPage() {
         {phase === "select" && (
           <motion.div
             key="select"
-            className="w-full"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
           >
-            <motion.p
-              className="mb-2 text-center text-lg font-bold"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              누구에게 물어볼까요?
-            </motion.p>
-            <motion.p
-              className="mb-6 text-center text-xs text-muted/60"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-            >
-              네 명의 점술사가 당신을 기다리고 있어요
-            </motion.p>
+            <FortunetellerSelect onSelect={handleFortunetellerSelect} />
 
-            <FortunetellerSelect onSelect={handleCategorySelect} />
-
-            <motion.button
-              className="mx-auto mt-6 block text-xs text-muted/30 transition-colors hover:text-muted/60"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.5 }}
+            {/* 뒤로가기 */}
+            <button
               onClick={() => setPhase("intro")}
+              className="absolute left-4 top-4 z-30 rounded-full bg-black/20 px-3 py-1.5 text-xs text-white/60 backdrop-blur-sm transition-colors hover:bg-black/40 hover:text-white/90"
             >
               ← 뒤로
-            </motion.button>
-          </motion.div>
-        )}
-
-        {/* ─── Phase 3: 덱 선택 ─── */}
-        {phase === "deck" && (
-          <motion.div
-            key="deck"
-            className="w-full"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <motion.p
-              className="mb-1 text-center text-sm text-muted/60"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              어떤 카드로 점을 볼까요?
-            </motion.p>
-
-            <DeckSelector
-              selected={deckStyle}
-              onSelect={setDeckStyle}
-              onConfirm={handleConfirm}
-            />
-
-            <motion.button
-              className="mx-auto mt-2 block text-xs text-muted/30 transition-colors hover:text-muted/60"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8 }}
-              onClick={() => setPhase("select")}
-            >
-              ← 다른 점술사 선택
-            </motion.button>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* 하단 고정 */}
-      <footer className="absolute bottom-4 left-0 right-0 text-center text-[10px] text-muted/20">
-        본 서비스는 오락 목적이며, 실제 미래를 예측하지 않습니다.
-        {process.env.NODE_ENV === "development" && (
-          <button
-            onClick={() => {
-              localStorage.removeItem("starlight_daily_reading");
-              window.location.reload();
-            }}
-            className="ml-2 text-muted/30 underline hover:text-muted/50"
-          >
-            DEV 리셋
-          </button>
-        )}
-      </footer>
+      {phase === "intro" && (
+        <footer className="absolute bottom-4 left-0 right-0 z-10 text-center text-[10px] text-stone-400/40">
+          본 서비스는 오락 목적이며, 실제 미래를 예측하지 않습니다.
+          {process.env.NODE_ENV === "development" && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                localStorage.removeItem("starlight_daily_reading");
+                window.location.reload();
+              }}
+              className="ml-2 text-stone-400/40 underline hover:text-stone-500/60"
+            >
+              DEV 리셋
+            </button>
+          )}
+        </footer>
+      )}
     </main>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <Suspense>
+      <LandingContent />
+    </Suspense>
   );
 }

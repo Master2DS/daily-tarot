@@ -207,10 +207,10 @@ export default function ResultPage() {
         transition={{ delay: 1.5 }}
       >
         <button
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/?phase=select")}
           className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-foreground"
         >
-          홈으로 돌아가기
+          점술사 선택으로 돌아가기
         </button>
       </motion.div>
 

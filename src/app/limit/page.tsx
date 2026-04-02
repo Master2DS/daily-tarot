@@ -30,7 +30,7 @@ export default function LimitPage() {
     const interval = setInterval(() => {
       const ms = getResetTimeMs();
       if (ms <= 0) {
-        router.push("/");
+        router.push("/?phase=select");
         return;
       }
       setRemaining(ms);
@@ -70,7 +70,7 @@ export default function LimitPage() {
         </p>
 
         <button
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/?phase=select")}
           className="rounded-full bg-surface-light px-6 py-3 text-sm font-medium transition-colors hover:bg-surface-light/80"
         >
           홈으로 돌아가기
