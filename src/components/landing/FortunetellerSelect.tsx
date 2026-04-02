@@ -16,11 +16,11 @@ interface Fortuneteller {
   accentColor: string;
 }
 
-// 크롭 좌표 기반 (원본 4096x4096)
-// luna:   (0,    200, 1100, 2800)
-// kai:    (1050, 150, 2250, 2800)
-// haneul: (2200, 200, 3100, 2800)
-// noa:    (3050, 200, 4096, 2800)
+// 크롭 좌표 기반 (세로형 4096x6420)
+// luna:   (0,    1700, 1100, 4400)
+// kai:    (1050, 1650, 2250, 4400)
+// haneul: (2200, 1700, 3100, 4400)
+// noa:    (3050, 1700, 4096, 4400)
 const fortunetellers: Fortuneteller[] = [
   {
     key: "minimal",
@@ -28,7 +28,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "CRYSTAL SEER",
     desc: "수정 구슬에 비친 오늘의 빛을 읽어드려요",
     video: "/characters/videos/luna_idle.mp4",
-    pos: { left: "0%", top: "4.9%", width: "26.9%", height: "63.5%" },
+    pos: { left: "0%", top: "26.5%", width: "26.9%", height: "42.1%" },
     accentColor: "rgba(148,163,184,0.5)",
   },
   {
@@ -37,7 +37,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "ANCIENT SCHOLAR",
     desc: "별자리 고서에서 당신의 이야기를 찾아드려요",
     video: "/characters/videos/kai_idle.mp4",
-    pos: { left: "25.6%", top: "3.7%", width: "29.3%", height: "64.7%" },
+    pos: { left: "25.6%", top: "25.7%", width: "29.3%", height: "42.8%" },
     accentColor: "rgba(217,170,80,0.5)",
   },
   {
@@ -46,7 +46,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "TAROT MISTRESS",
     desc: "카드가 속삭이는 진실, 들어볼래요?",
     video: "/characters/videos/haneul_idle.mp4",
-    pos: { left: "53.7%", top: "4.9%", width: "22%", height: "63.5%" },
+    pos: { left: "53.7%", top: "26.5%", width: "22%", height: "42.1%" },
     accentColor: "rgba(168,85,247,0.5)",
   },
   {
@@ -55,7 +55,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "PALM READER",
     desc: "당신의 손 위에 새겨진 운명을 읽어드려요",
     video: "/characters/videos/noa_idle.mp4",
-    pos: { left: "74.5%", top: "4.9%", width: "25.5%", height: "63.5%" },
+    pos: { left: "74.5%", top: "26.5%", width: "25.5%", height: "42.1%" },
     accentColor: "rgba(244,114,182,0.5)",
   },
 ];
@@ -92,32 +92,16 @@ export default function FortunetellerSelect({ onSelect }: Props) {
       </motion.div>
 
       {/* 장면 컨테이너 — 배경 이미지 + 영상 오버레이 (같은 비율로 스케일) */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden px-2">
-        <div className="relative w-full max-w-2xl" style={{ aspectRatio: "1/1" }}>
-          {/* 배경: concept-select.jpeg */}
-          <Image
-            src="/characters/concept-select.jpeg"
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+        {/* 이미지 비율 컨테이너 — 이미지+영상+히트영역이 함께 스케일 */}
+        <div className="relative mx-auto" style={{ aspectRatio: "4096/6420", height: "100%", maxWidth: "100%" }}>
+          <img
+            src="/characters/concept-select.webp"
             alt="네 명의 점술사"
-            fill
-            className="object-cover object-center"
-            sizes="100vw"
-            priority
+            className="absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* 캐릭터 idle 영상 오버레이 */}
-          {fortunetellers.map((ft, i) => (
-            <div key={ft.key} className="absolute" style={ft.pos}>
-              <video
-                src={ft.video}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-full w-full object-cover"
-                style={{}}
-              />
-            </div>
-          ))}
+          {/* 캐릭터 idle 영상 오버레이 (세로형 크롭 후 재생성 필요 — TODO) */}
 
           {/* 캐릭터 히트 영역 */}
           {fortunetellers.map((ft, i) => (
@@ -131,7 +115,6 @@ export default function FortunetellerSelect({ onSelect }: Props) {
               onClick={() => handleSelect(i)}
               whileTap={{ scale: 0.97 }}
             >
-              {/* 호버 글로우 */}
               <motion.div
                 className="absolute inset-0 rounded-xl"
                 animate={{
