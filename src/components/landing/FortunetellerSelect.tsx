@@ -28,7 +28,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "CRYSTAL SEER",
     desc: "수정 구슬에 비친 오늘의 빛을 읽어드려요",
     video: "/characters/videos/luna_idle.mp4",
-    pos: { left: "0%", top: "26.5%", width: "26.9%", height: "42.1%" },
+    pos: { left: "-0.03%", top: "26.5%", width: "26.9%", height: "42.1%" },
     accentColor: "rgba(148,163,184,0.5)",
   },
   {
@@ -37,7 +37,7 @@ const fortunetellers: Fortuneteller[] = [
     title: "ANCIENT SCHOLAR",
     desc: "별자리 고서에서 당신의 이야기를 찾아드려요",
     video: "/characters/videos/kai_idle.mp4",
-    pos: { left: "25.6%", top: "25.7%", width: "29.3%", height: "42.8%" },
+    pos: { left: "26.37%", top: "25.7%", width: "27.83%", height: "42.83%" },
     accentColor: "rgba(217,170,80,0.5)",
   },
   {
@@ -123,14 +123,27 @@ export default function FortunetellerSelect({ onSelect }: Props) {
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-black">
       {/* 이미지 — 전체 화면 */}
       <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-        <div className="relative mx-auto" style={{ aspectRatio: "4096/6420", height: "100%", maxWidth: "100%" }}>
+        {/* 이미지가 컨테이너 크기를 결정 — 영상은 이 위에 % 기반 배치 */}
+        <div className="relative flex h-full items-center justify-center">
           <img
             src="/characters/concept-select.webp"
             alt="네 명의 점술사"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="h-full w-auto max-w-none"
           />
 
-          {/* 캐릭터 idle 영상 오버레이 (세로형 크롭 후 재생성 필요 — TODO) */}
+          {/* 캐릭터 idle 영상 오버레이 */}
+          {fortunetellers.map((ft) => (
+            <div key={`vid-${ft.key}`} className="absolute" style={ft.pos}>
+              <video
+                src={ft.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ))}
 
           {/* 말풍선 */}
           <AnimatePresence>
