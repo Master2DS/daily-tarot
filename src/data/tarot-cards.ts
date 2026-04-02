@@ -1426,6 +1426,10 @@ export const tarotCards: TarotCard[] = [
   },
 ];
 
+const cardMap = new Map<string, TarotCard>(
+  tarotCards.map((card) => [card.id, card])
+);
+
 export function getCardById(id: string): TarotCard | undefined {
-  return tarotCards.find((card) => card.id === id);
+  return cardMap.get(id);
 }

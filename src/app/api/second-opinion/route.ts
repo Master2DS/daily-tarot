@@ -12,13 +12,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "cards must be 3" }, { status: 400 });
     }
 
-    const drawnCards: DrawnCard[] = cards.map(
-      (c: { cardId: string; orientation: Orientation; position: SpreadPosition }) => ({
-        card: getCardById(c.cardId)!,
-        orientation: c.orientation,
-        position: c.position,
-      })
-    );
+    const drawnCards: DrawnCard[] = [];
+    for (const c of cards as { cardId: string; orientation: Orientation; position: SpreadPosition }[]) {
+      const card = getCardById(c.cardId);
+      if (!card) {
+        return NextResponse.json({ error: `Card not found: ${c.cardId}` }, { status: 404 });
+      }
+      drawnCards.push({ card, orientation: c.orientation, position: c.position });
+    }
 
     const opinion = await generateSecondOpinion(
       drawnCards,

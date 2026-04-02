@@ -50,32 +50,45 @@ function ReadingContent() {
         const mainCardId = drawn[1].card.id; // 현재 카드 기준
         recordMainReading(mainCardId, drawn[1].orientation);
 
-        // AI 해석 프리페치
-        fetch("/api/reading", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cards: drawn.map((d) => ({
-              cardId: d.card.id,
-              orientation: d.orientation,
-              position: d.position,
-            })),
-            category,
-          }),
-        })
-          .then((res) => res.json())
-          .then((data) => setReading(data))
-          .catch(() =>
-            setReading({
+        // AI 해석 프리페치 (재시도 1회 포함)
+        const fetchReading = (retry = false) =>
+          fetch("/api/reading", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
               cards: drawn.map((d) => ({
+                cardId: d.card.id,
+                orientation: d.orientation,
                 position: d.position,
-                cardName: d.card.name_ko,
-                interpretation: d.card.upright.summary,
               })),
-              story: "세 장의 카드가 당신의 과거, 현재, 미래를 비추고 있습니다.",
-              keyMessage: "별빛이 당신의 여정을 밝히고 있습니다.",
+              category,
+            }),
+          })
+            .then((res) => {
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              return res.json();
             })
-          );
+            .then((data) => {
+              if (data.error) throw new Error(data.error);
+              setReading(data);
+            })
+            .catch((err) => {
+              console.error("Reading API error:", err);
+              if (!retry) {
+                setTimeout(() => fetchReading(true), 2000);
+                return;
+              }
+              setReading({
+                cards: drawn.map((d) => ({
+                  position: d.position,
+                  cardName: d.card.name_ko,
+                  interpretation: d.card.upright.summary,
+                })),
+                story: "별빛이 잠시 흐려졌지만, 카드의 메시지는 전해드릴게요.",
+                keyMessage: "카드가 당신에게 전하는 이야기를 읽어보세요.",
+              });
+            });
+        fetchReading();
 
         // 뒤집기 단계로 전환
         setTimeout(() => setPhase("flipping"), 800);
@@ -147,15 +160,22 @@ function ReadingContent() {
         </div>
       )}
 
-      {/* 로딩 */}
+      {/* 로딩 — 카드 뒤집힌 후 AI 해석 대기 */}
       {phase === "revealed" && !reading && (
-        <motion.p
-          className="mt-6 text-sm text-muted"
+        <motion.div
+          className="mt-6 flex flex-col items-center gap-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
-          별빛이 해석을 준비하고 있어요...
-        </motion.p>
+          <motion.div
+            className="h-6 w-6 rounded-full border-2 border-amber-300/30 border-t-amber-300"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          />
+          <p className="text-sm text-muted">
+            별빛이 카드를 해석하고 있어요...
+          </p>
+        </motion.div>
       )}
     </main>
   );
