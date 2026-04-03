@@ -12,7 +12,9 @@ import type {
 import { CATEGORY_LABELS, POSITION_LABELS } from "@/types";
 import CardPlaceholder from "@/components/reading/CardPlaceholder";
 import SecondOpinionCTA from "@/components/result/SecondOpinionCTA";
+import BonusCardCTA from "@/components/result/BonusCardCTA";
 import ShareButtons from "@/components/result/ShareButtons";
+import { trackResultView, trackSecondOpinionClick } from "@/lib/analytics";
 
 interface ResultData {
   drawnCards: DrawnCard[];
@@ -22,10 +24,10 @@ interface ResultData {
 }
 
 const OTHER_TELLER_NAMES: Record<Category, { name: string; icon: string }> = {
-  daily: { name: "로제", icon: "🌹" },
-  love: { name: "루나", icon: "🌙" },
-  career: { name: "마이다스", icon: "🪙" },
-  finance: { name: "아서", icon: "⚔️" },
+  daily: { name: "노아", icon: "🩷" },
+  love: { name: "루나", icon: "🔮" },
+  career: { name: "재이", icon: "🃏" },
+  finance: { name: "카이", icon: "📜" },
 };
 
 export default function ResultPage() {
@@ -40,12 +42,15 @@ export default function ResultPage() {
       router.replace("/");
       return;
     }
-    setData(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    setData(parsed);
+    trackResultView(parsed.category);
   }, [router]);
 
   const handleSecondOpinion = useCallback(async () => {
     if (!data || secondOpinion) return;
     setSecondLoading(true);
+    trackSecondOpinionClick(data.category);
 
     try {
       const res = await fetch("/api/second-opinion", {
@@ -193,10 +198,18 @@ export default function ResultPage() {
         </motion.div>
       )}
 
+      {/* 숨은 행운 카드 */}
+      <BonusCardCTA
+        excludeCardIds={drawnCards.map((d) => d.card.id)}
+        deckStyle={deckStyle}
+      />
+
       {/* SNS 공유 */}
       <ShareButtons
         cardName={drawnCards.map((d) => d.card.name_ko).join(" · ")}
         keyMessage={reading.keyMessage}
+        category={category}
+        reading={reading}
       />
 
       {/* 홈으로 */}

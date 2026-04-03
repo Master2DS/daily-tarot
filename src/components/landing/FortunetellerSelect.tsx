@@ -3,10 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import type { DeckStyle } from "@/types";
+import type { DeckStyle, Category } from "@/types";
+import { CATEGORY_LABELS } from "@/types";
+import { trackFortunetellerSelect } from "@/lib/analytics";
 
 interface Fortuneteller {
   key: DeckStyle;
+  category: Category;
   name: string;
   title: string;
   desc: string;
@@ -19,41 +22,45 @@ interface Fortuneteller {
 // 크롭 좌표 기반 (세로형 4096x6420)
 // luna:   (0,    1700, 1100, 4400)
 // kai:    (1050, 1650, 2250, 4400)
-// haneul: (2200, 1700, 3100, 4400)
+// jaei: (2200, 1700, 3100, 4400)
 // noa:    (3050, 1700, 4096, 4400)
 const fortunetellers: Fortuneteller[] = [
   {
     key: "minimal",
+    category: "finance",
     name: "루나",
     title: "CRYSTAL SEER",
-    desc: "수정 구슬에 비친 오늘의 빛을 읽어드려요",
+    desc: "수정 구슬에 비친 금전의 흐름을 읽어드려요",
     video: "/characters/videos/luna_idle.mp4",
     pos: { left: "-0.03%", top: "26.5%", width: "26.9%", height: "42.1%" },
     accentColor: "rgba(148,163,184,0.5)",
   },
   {
     key: "art_nouveau",
+    category: "career",
     name: "카이",
     title: "ANCIENT SCHOLAR",
-    desc: "별자리 고서에서 당신의 이야기를 찾아드려요",
+    desc: "별자리 고서에서 커리어의 답을 찾아드려요",
     video: "/characters/videos/kai_idle.mp4",
     pos: { left: "26.37%", top: "25.7%", width: "27.83%", height: "42.83%" },
     accentColor: "rgba(217,170,80,0.5)",
   },
   {
     key: "dark",
-    name: "하늘",
-    title: "TAROT MISTRESS",
-    desc: "카드가 속삭이는 진실, 들어볼래요?",
-    video: "/characters/videos/haneul_idle.mp4",
+    category: "daily",
+    name: "재이",
+    title: "JUST TAROT",
+    desc: "군더더기 없이, 오늘의 본질만 말해줄게",
+    video: "/characters/videos/jaei_idle.mp4",
     pos: { left: "53.7%", top: "26.5%", width: "22%", height: "42.1%" },
     accentColor: "rgba(168,85,247,0.5)",
   },
   {
     key: "pastel",
+    category: "love",
     name: "노아",
     title: "PALM READER",
-    desc: "당신의 손 위에 새겨진 운명을 읽어드려요",
+    desc: "당신의 손 위에 새겨진 사랑을 읽어드려요",
     video: "/characters/videos/noa_idle.mp4",
     pos: { left: "74.5%", top: "26.5%", width: "25.5%", height: "42.1%" },
     accentColor: "rgba(244,114,182,0.5)",
@@ -66,8 +73,8 @@ const BUBBLES: string[][] = [
   ["...별이 말해주고 있어", "수정 구슬이 흔들려", "오늘 뭔가 올 듯...?", "느낌이 쎄한데"],
   // 카이
   ["이 페이지에 답이 있어", "고서가 반응하고 있어", "음... 흥미로운데?", "여기 좀 봐봐"],
-  // 하늘
-  ["...뭐", "카드가 시끄럽네", "재밌는 패턴인데", "흥, 궁금하면 와"],
+  // 재이
+  ["...그렇네", "카드가 말하고 있어", "본질은 하나야", "답은 단순해"],
   // 노아
   ["메모해둘게~", "이 조합 처음 봐!", "오늘 운세 좋을 듯?", "기대해도 됨 ㅎ"],
 ];
@@ -82,7 +89,7 @@ const BUBBLE_POS = [
 ];
 
 interface Props {
-  onSelect: (deck: DeckStyle) => void;
+  onSelect: (deck: DeckStyle, category: Category) => void;
 }
 
 export default function FortunetellerSelect({ onSelect }: Props) {
@@ -116,7 +123,9 @@ export default function FortunetellerSelect({ onSelect }: Props) {
   const handleSelect = (idx: number) => {
     if (selected !== null) return;
     setSelected(idx);
-    setTimeout(() => onSelect(fortunetellers[idx].key), 1000);
+    const ft = fortunetellers[idx];
+    trackFortunetellerSelect(ft.name, ft.key);
+    setTimeout(() => onSelect(ft.key, ft.category), 1000);
   };
 
   return (
@@ -222,6 +231,9 @@ export default function FortunetellerSelect({ onSelect }: Props) {
                 <p className="text-xl font-bold text-white">
                   {fortunetellers[hovered].name}
                 </p>
+                <p className="mt-0.5 text-xs font-medium text-primary/80">
+                  {CATEGORY_LABELS[fortunetellers[hovered].category]}
+                </p>
                 <p className="mt-1 text-xs text-white/60">
                   {fortunetellers[hovered].desc}
                 </p>
@@ -231,7 +243,7 @@ export default function FortunetellerSelect({ onSelect }: Props) {
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleSelect(hovered)}
                 >
-                  {fortunetellers[hovered].name}에게 운세 묻기
+                  {fortunetellers[hovered].name}에게 {CATEGORY_LABELS[fortunetellers[hovered].category]} 묻기
                 </motion.button>
               </motion.div>
             )}

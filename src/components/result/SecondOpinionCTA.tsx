@@ -10,10 +10,10 @@ interface SecondOpinionCTAProps {
 }
 
 const OTHER_TELLERS: Record<Category, { name: string; icon: string; title: string }> = {
-  daily: { name: "로제", icon: "🌹", title: "로맨스 리더" },
-  love: { name: "루나", icon: "🌙", title: "점성술사" },
-  career: { name: "마이다스", icon: "🪙", title: "연금술사" },
-  finance: { name: "아서", icon: "⚔️", title: "전략가" },
+  daily: { name: "노아", icon: "🩷", title: "Palm Reader" },
+  love: { name: "루나", icon: "🔮", title: "Crystal Seer" },
+  career: { name: "재이", icon: "🃏", title: "Just Tarot" },
+  finance: { name: "카이", icon: "📜", title: "Ancient Scholar" },
 };
 
 export default function SecondOpinionCTA({

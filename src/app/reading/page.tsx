@@ -9,8 +9,33 @@ import { canDrawToday, recordMainReading } from "@/lib/daily-limit";
 import CardSpread from "@/components/reading/CardSpread";
 import ThreeCardFlip from "@/components/reading/ThreeCardFlip";
 import BackgroundOverlay from "@/components/reading/BackgroundOverlay";
+import { trackSpreadStart, trackCardsSelected, trackReadingRequest, trackReadingComplete } from "@/lib/analytics";
 
 type Phase = "spread" | "flipping" | "revealed";
+
+// 캐릭터별 카드 선택 유도 대사 (1장/2장/3장째)
+const GUIDE_LINES: Record<DeckStyle, string[]> = {
+  dark: [
+    "과거의 카드를 골라. 답은 단순해.",
+    "현재를 비추는 카드... 하나 더.",
+    "마지막, 미래. 본질만 남겨.",
+  ],
+  pastel: [
+    "과거의 카드부터 골라볼까~?",
+    "좋아좋아, 현재 카드도 하나!",
+    "마지막 미래 카드, 기대돼 ㅎㅎ",
+  ],
+  art_nouveau: [
+    "과거를 비추는 카드... 여기 좀 봐봐.",
+    "흥미로운데? 현재 카드도 하나 골라봐.",
+    "마지막이야. 미래의 페이지를 열어봐.",
+  ],
+  minimal: [
+    "과거의 흐름이 느껴져... 하나 골라봐.",
+    "수정 구슬이 흔들려. 현재 카드를 골라.",
+    "마지막 카드... 미래가 보여.",
+  ],
+};
 
 function ReadingContent() {
   const searchParams = useSearchParams();
@@ -32,7 +57,9 @@ function ReadingContent() {
     }
     // 이전 결과 캐시 클리어
     sessionStorage.removeItem("starlight_result");
-    setSpreadCount(getSpreadCount(window.innerWidth));
+    const count = getSpreadCount(window.innerWidth);
+    setSpreadCount(count);
+    trackSpreadStart(count);
   }, [router]);
 
   // 카드 선택 (3장까지)
@@ -45,12 +72,15 @@ function ReadingContent() {
       if (newSelected.length === 3) {
         const drawn = drawThreeCards();
         setDrawnCards(drawn);
+        trackCardsSelected(drawn.map((d) => d.card.id));
 
         // 일일 제한 기록
         const mainCardId = drawn[1].card.id; // 현재 카드 기준
         recordMainReading(mainCardId, drawn[1].orientation);
 
         // AI 해석 프리페치 (재시도 1회 포함)
+        trackReadingRequest(category);
+        const readingStartTime = Date.now();
         const fetchReading = (retry = false) =>
           fetch("/api/reading", {
             method: "POST",
@@ -71,6 +101,7 @@ function ReadingContent() {
             .then((data) => {
               if (data.error) throw new Error(data.error);
               setReading(data);
+              trackReadingComplete(category, Date.now() - readingStartTime);
             })
             .catch((err) => {
               console.error("Reading API error:", err);
@@ -118,27 +149,64 @@ function ReadingContent() {
     }
   }, [phase, reading, drawnCards, category, deckStyle, router]);
 
+  const guideLines = GUIDE_LINES[deckStyle] || GUIDE_LINES.dark;
+  const allSelected = selectedIndices.length >= 3;
+
+  // 점술사별 테이블 배경 이미지
+  const tableBg: Record<string, string> = {
+    minimal: "/characters/table/luna.jpeg",
+    art_nouveau: "/characters/table/kai.jpeg",
+    dark: "/characters/table/jaei.jpeg",
+    pastel: "/characters/table/noa.jpeg",
+  };
+
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-4">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden bg-neutral-100">
+      {/* 점술사 배경 이미지 */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src={tableBg[deckStyle] || tableBg.dark}
+          alt="점술사"
+          className="h-full w-full object-cover"
+        />
+        {/* 하단 그라데이션 — 카드 영역이 잘 보이도록 */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
+      </div>
+
       <BackgroundOverlay active={phase !== "spread"} />
 
-      {/* 안내 텍스트 */}
-      <AnimatePresence>
-        {phase === "spread" && selectedIndices.length === 0 && (
-          <motion.p
-            className="mb-8 text-center text-sm text-muted"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-          >
-            마음을 가다듬고, 3장의 카드를 선택하세요
-          </motion.p>
-        )}
-      </AnimatePresence>
-
-      {/* 카드 펼치기 + 선택 */}
+      {/* 뒤로가기 버튼 */}
       {phase === "spread" && (
-        <div className="relative z-10">
+        <button
+          onClick={() => router.push("/?phase=select")}
+          className="absolute left-4 top-4 z-20 rounded-full bg-black/30 px-3 py-1.5 text-xs text-white/70 backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white"
+        >
+          ← 점술사 선택
+        </button>
+      )}
+
+      {/* 캐릭터 말풍선 — 화면 세로 센터 */}
+      {phase === "spread" && !allSelected && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+          <motion.div
+            key={selectedIndices.length}
+            initial={{ opacity: 0, y: 8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div className="relative max-w-[260px] rounded-2xl bg-white/90 px-5 py-2.5 text-center text-xs font-medium text-stone-800 shadow-lg backdrop-blur-sm">
+              {guideLines[selectedIndices.length]}
+              <span className="ml-1 text-stone-400">({selectedIndices.length + 1}/3)</span>
+              {/* 말풍선 꼬리 — 위쪽(캐릭터 방향) */}
+              <div className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white/90" />
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* 카드 펼치기 + 선택 — 하단 공중 배치 */}
+      {phase === "spread" && (
+        <div className="relative z-10 mt-auto mb-12">
           <CardSpread
             count={spreadCount}
             deckStyle={deckStyle}

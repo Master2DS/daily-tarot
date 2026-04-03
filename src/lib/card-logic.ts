@@ -49,21 +49,33 @@ export function getSpreadCount(screenWidth: number): number {
 }
 
 /**
- * 부채꼴 카드 배치의 각도를 계산한다.
+ * 반원(아치) 카드 배치의 각도를 계산한다.
+ * 카드가 원호를 따라 배치되며, 각 카드는 원호의 접선 방향으로 기울어진다.
  */
 export function getCardRotation(count: number, index: number): number {
-  const totalAngle = count <= 5 ? 36 : 48;
+  const totalAngle = count <= 5 ? 50 : 70;
   if (count === 1) return 0;
   const step = totalAngle / (count - 1);
   return -totalAngle / 2 + step * index;
 }
 
 /**
- * 부채꼴 카드 배치의 X 오프셋을 계산한다.
+ * 반원(아치) 카드 배치의 X 오프셋을 계산한다.
  */
 export function getCardOffsetX(count: number, index: number): number {
-  const totalWidth = count <= 5 ? 220 : 280;
+  const totalWidth = count <= 5 ? 240 : 300;
   if (count === 1) return 0;
   const step = totalWidth / (count - 1);
   return -totalWidth / 2 + step * index;
+}
+
+/**
+ * 반원(아치) 카드 배치의 Y 오프셋을 계산한다.
+ * 중앙이 가장 높고, 양쪽으로 갈수록 낮아지는 아치형.
+ */
+export function getCardOffsetY(count: number, index: number): number {
+  if (count === 1) return 0;
+  const center = (count - 1) / 2;
+  const normalized = (index - center) / center; // -1 ~ 1
+  return normalized * normalized * 40; // 양쪽 끝이 40px 아래로
 }

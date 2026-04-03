@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import type { DeckStyle } from "@/types";
 import CardBack from "./CardBack";
-import { getCardRotation, getCardOffsetX } from "@/lib/card-logic";
+import { getCardRotation, getCardOffsetX, getCardOffsetY } from "@/lib/card-logic";
 
 interface CardSpreadProps {
   count: number;
@@ -25,23 +25,13 @@ export default function CardSpread({
   const allSelected = selectedIndices.length >= selectionsNeeded;
 
   return (
-    <div className="relative flex h-[340px] items-center justify-center">
-      {/* 선택 안내 */}
-      {!allSelected && (
-        <motion.div
-          className="absolute -top-8 left-0 right-0 text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <span className="inline-block whitespace-nowrap rounded-full bg-primary/20 px-3 py-1 text-xs font-medium text-primary-light">
-            {POSITION_LABELS[selectedIndices.length]} 카드 선택 ({selectedIndices.length + 1}/3)
-          </span>
-        </motion.div>
-      )}
+    <div className="relative flex h-[280px] items-end justify-center">
+      {/* 말풍선은 reading 페이지에서 렌더링 */}
 
       {Array.from({ length: count }).map((_, i) => {
         const rotation = getCardRotation(count, i);
         const offsetX = getCardOffsetX(count, i);
+        const offsetY = getCardOffsetY(count, i);
         const selectionOrder = selectedIndices.indexOf(i);
         const isSelected = selectionOrder !== -1;
         const isHidden = allSelected && !isSelected;
@@ -50,17 +40,17 @@ export default function CardSpread({
           <motion.button
             key={i}
             className="absolute w-[72px] cursor-pointer sm:w-[80px]"
-            initial={{ opacity: 0, y: 60, rotate: 0 }}
+            initial={{ opacity: 0, y: 80, rotate: 0 }}
             animate={{
               opacity: isHidden ? 0 : 1,
-              y: isSelected ? -20 : 0,
+              y: isSelected ? -60 : offsetY,
               x: offsetX,
               rotate: isSelected ? 0 : rotation,
-              scale: isHidden ? 0.8 : isSelected ? 1.05 : 1,
+              scale: isHidden ? 0.8 : isSelected ? 1.1 : 1,
             }}
             whileHover={
               !isSelected && !allSelected
-                ? { scale: 1.08, y: -10, zIndex: 20 }
+                ? { scale: 1.08, y: offsetY - 12, zIndex: 20 }
                 : undefined
             }
             whileTap={
@@ -77,17 +67,18 @@ export default function CardSpread({
               zIndex: isSelected
                 ? 20 + selectionOrder
                 : count - Math.abs(i - Math.floor(count / 2)),
+              filter: !isSelected && !allSelected ? "drop-shadow(0 8px 16px rgba(0,0,0,0.4))" : undefined,
             }}
           >
-            {/* 미세 떨림 */}
+            {/* 공중 둥둥 떠있는 애니메이션 */}
             <motion.div
               animate={
                 !isSelected && !allSelected
-                  ? { y: [0, -2, 0, 1, 0], rotate: [0, -0.5, 0, 0.5, 0] }
+                  ? { y: [0, -6, 0, -3, 0], rotate: [0, -0.5, 0, 0.5, 0] }
                   : undefined
               }
               transition={{
-                duration: 3 + i * 0.3,
+                duration: 3 + i * 0.4,
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
@@ -96,11 +87,11 @@ export default function CardSpread({
               {/* 선택된 카드에 포지션 라벨 */}
               {isSelected && (
                 <motion.div
-                  className="absolute -bottom-6 left-0 right-0 text-center"
+                  className="absolute -bottom-7 left-0 right-0 text-center"
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                 >
-                  <span className="text-[10px] font-bold text-accent-gold">
+                  <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
                     {POSITION_LABELS[selectionOrder]}
                   </span>
                 </motion.div>

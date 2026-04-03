@@ -6,8 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Suspense } from "react";
 import FortunetellerSelect from "@/components/landing/FortunetellerSelect";
-import type { DeckStyle } from "@/types";
+import type { DeckStyle, Category } from "@/types";
 import { canDrawToday } from "@/lib/daily-limit";
+import { trackLandingView, trackFortunetellerSelect, trackShareReferral } from "@/lib/analytics";
 
 type Phase = "intro" | "zooming" | "select";
 
@@ -17,6 +18,13 @@ function LandingContent() {
   const [phase, setPhase] = useState<Phase>(
     searchParams.get("phase") === "select" ? "select" : "intro"
   );
+
+  useEffect(() => {
+    trackLandingView();
+    if (searchParams.get("ref") === "share") {
+      trackShareReferral(searchParams.get("category") || "daily");
+    }
+  }, [searchParams]);
 
   // 별 파티클 위치를 한번만 생성 (hydration mismatch 방지)
   const stars = useMemo(
@@ -39,12 +47,12 @@ function LandingContent() {
     setTimeout(() => setPhase("select"), 1800);
   }, [phase]);
 
-  const handleFortunetellerSelect = (deck: DeckStyle) => {
+  const handleFortunetellerSelect = (deck: DeckStyle, category: Category) => {
     if (!canDrawToday()) {
       router.push("/limit");
       return;
     }
-    router.push(`/reading?category=daily&deck=${deck}`);
+    router.push(`/reading?category=${category}&deck=${deck}`);
   };
 
   return (
