@@ -25,7 +25,7 @@ export default function CardSpread({
   const allSelected = selectedIndices.length >= selectionsNeeded;
 
   return (
-    <div className="relative flex h-[280px] items-end justify-center">
+    <div className="relative flex h-[340px] items-end justify-center">
       {/* 말풍선은 reading 페이지에서 렌더링 */}
 
       {Array.from({ length: count }).map((_, i) => {
@@ -39,7 +39,7 @@ export default function CardSpread({
         return (
           <motion.button
             key={i}
-            className="absolute w-[72px] cursor-pointer sm:w-[80px]"
+            className="absolute w-[90px] cursor-pointer sm:w-[100px]"
             initial={{ opacity: 0, y: 80, rotate: 0 }}
             animate={{
               opacity: isHidden ? 0 : 1,

@@ -14,10 +14,12 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
- * 78장 중 3장을 중복 없이 뽑고, 각각 과거/현재/미래 + 정/역위치를 부여한다.
+ * 메이저 아르카나 22장 중 3장을 중복 없이 뽑고, 각각 과거/현재/미래 + 정/역위치를 부여한다.
+ * TODO: 마이너 아르카나 아트워크 완성 후 tarotCards 전체로 복원
  */
 export function drawThreeCards(): DrawnCard[] {
-  const shuffled = shuffle(tarotCards);
+  const majorOnly = tarotCards.filter((c) => c.arcana === "major");
+  const shuffled = shuffle(majorOnly);
   return POSITIONS.map((position, i) => ({
     card: shuffled[i],
     orientation: (Math.random() < 0.5 ? "upright" : "reversed") as Orientation,

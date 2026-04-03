@@ -69,7 +69,7 @@ export default function ThreeCardFlip({
             </motion.p>
 
             {/* 카드 */}
-            <div className="perspective-1000 w-[100px] sm:w-[110px]">
+            <div className="perspective-1000 w-[120px] sm:w-[130px]">
               <motion.div
                 className="preserve-3d relative"
                 animate={{ rotateY: isFlipped ? 180 : 0 }}

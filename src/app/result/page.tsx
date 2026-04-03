@@ -103,7 +103,7 @@ export default function ResultPage() {
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-accent-gold/70">
               {POSITION_LABELS[drawn.position]}
             </p>
-            <div className="w-[105px] sm:w-[115px]">
+            <div className="w-[120px] sm:w-[135px]">
               <CardPlaceholder
                 card={drawn.card}
                 deckStyle={deckStyle}
