@@ -85,7 +85,7 @@ export default function ThreeCardFlip({
                     visibility: isFlipped ? "hidden" : "visible",
                   }}
                 >
-                  <CardBack deckStyle={deckStyle} />
+                  <CardBack deckStyle={deckStyle} detailed />
                 </div>
 
                 {/* 앞면 */}

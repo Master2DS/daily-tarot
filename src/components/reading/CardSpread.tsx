@@ -1,9 +1,9 @@
 "use client";
 
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { DeckStyle } from "@/types";
 import CardBack from "./CardBack";
-import { getCardRotation, getCardOffsetX, getCardOffsetY } from "@/lib/card-logic";
 
 interface CardSpreadProps {
   count: number;
@@ -14,7 +14,74 @@ interface CardSpreadProps {
 }
 
 const POSITION_LABELS = ["과거", "현재", "미래"];
+const TOTAL_ARC = 300;
+const ARC_RADIUS = 350;
+const VISIBLE_ARC = 140;
 
+/* ── 개별 카드 ── */
+function SpreadCard({
+  index,
+  angle,
+  deckStyle,
+  selectionOrder,
+  isSelected,
+  isHidden,
+  allSelected,
+  onSelect,
+}: {
+  index: number;
+  angle: number;
+  deckStyle: DeckStyle;
+  selectionOrder: number;
+  isSelected: boolean;
+  isHidden: boolean;
+  allSelected: boolean;
+  onSelect: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const canHover = !isSelected && !allSelected;
+  const isHover = canHover && hovered;
+
+  // 선택된 카드나 화면 밖 카드는 렌더링 스킵
+  if (isSelected || isHidden) return null;
+  if (Math.abs(angle) > VISIBLE_ARC) return null;
+
+  return (
+    <motion.button
+      className="absolute cursor-pointer"
+      onPointerEnter={() => canHover && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      style={{
+        width: 90,
+        transformOrigin: `50% ${ARC_RADIUS}px`,
+        zIndex: isHover ? 50 : index,
+        filter: isHover
+          ? "drop-shadow(0 0 14px rgba(255,215,0,0.6)) brightness(1.2)"
+          : "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
+        transition: "filter 0.15s ease",
+      }}
+      initial={{ rotate: 0, scale: 0.3, opacity: 0, y: 200 }}
+      animate={{
+        rotate: angle,
+        scale: 1,
+        opacity: 1,
+        y: 0,
+      }}
+      whileTap={canHover ? { scale: 0.95 } : undefined}
+      transition={{
+        type: "spring",
+        stiffness: 250,
+        damping: 20,
+        delay: index * 0.02,
+      }}
+      onClick={onSelect}
+    >
+      <CardBack deckStyle={deckStyle} />
+    </motion.button>
+  );
+}
+
+/* ── 메인 스프레드 ── */
 export default function CardSpread({
   count,
   deckStyle,
@@ -23,83 +90,227 @@ export default function CardSpread({
   onSelect,
 }: CardSpreadProps) {
   const allSelected = selectedIndices.length >= selectionsNeeded;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+  const offsetRef = useRef(0);
+  const maxOffset = TOTAL_ARC / 2;
+
+  const clamp = useCallback(
+    (v: number) => Math.max(-maxOffset, Math.min(maxOffset, v)),
+    [maxOffset]
+  );
+
+  // ── 부드러운 보간 애니메이션 ──
+  const targetOffset = useRef(0);
+  const animating = useRef(false);
+
+  const animateTo = useCallback((target: number) => {
+    targetOffset.current = clamp(target);
+    if (animating.current) return;
+    animating.current = true;
+    const step = () => {
+      const diff = targetOffset.current - offsetRef.current;
+      if (Math.abs(diff) < 0.3) {
+        offsetRef.current = targetOffset.current;
+        setOffset(targetOffset.current);
+        animating.current = false;
+        return;
+      }
+      // lerp — 매 프레임 12% 접근
+      offsetRef.current += diff * 0.12;
+      setOffset(offsetRef.current);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [clamp]);
+
+  // ── 마우스 휠 (PC) ──
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || allSelected) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      animateTo(targetOffset.current - delta * 0.2);
+    };
+
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, [allSelected, animateTo]);
+
+  // ── 터치 스와이프 (모바일) ──
+  const touchStartX = useRef(0);
+  const touchStartOffset = useRef(0);
+  const touchLastX = useRef(0);
+  const touchLastTime = useRef(0);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    touchStartX.current = touch.clientX;
+    touchStartOffset.current = offsetRef.current;
+    touchLastX.current = touch.clientX;
+    touchLastTime.current = Date.now();
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    const dx = touch.clientX - touchStartX.current;
+    const angleDelta = (dx / window.innerWidth) * VISIBLE_ARC;
+    const newOffset = clamp(touchStartOffset.current + angleDelta);
+    offsetRef.current = newOffset;
+    setOffset(newOffset);
+
+    touchLastX.current = touch.clientX;
+    touchLastTime.current = Date.now();
+  }, [clamp]);
+
+  const handleTouchEnd = useCallback(() => {
+    // 관성
+    const dt = Date.now() - touchLastTime.current;
+    if (dt < 100) {
+      const v = (touchLastX.current - touchStartX.current) / (Date.now() - touchLastTime.current + dt);
+      if (Math.abs(v) > 0.3) {
+        const momentum = v * 60;
+        const target = clamp(offsetRef.current + momentum);
+        const start = offsetRef.current;
+        const diff = target - start;
+        const duration = 350;
+        const t0 = Date.now();
+        const step = () => {
+          const p = Math.min((Date.now() - t0) / duration, 1);
+          const ease = 1 - (1 - p) * (1 - p);
+          const cur = start + diff * ease;
+          offsetRef.current = cur;
+          setOffset(cur);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+  }, [clamp]);
+
+  // ── 좌우 버튼 (PC 보조) ──
+  const nudge = useCallback((dir: number) => {
+    animateTo(offsetRef.current + dir * 25);
+  }, [animateTo]);
+
+  const atStart = offset <= -maxOffset + 5;
+  const atEnd = offset >= maxOffset - 5;
 
   return (
-    <div className="relative flex h-[340px] items-end justify-center">
-      {/* 말풍선은 reading 페이지에서 렌더링 */}
-
-      {Array.from({ length: count }).map((_, i) => {
-        const rotation = getCardRotation(count, i);
-        const offsetX = getCardOffsetX(count, i);
-        const offsetY = getCardOffsetY(count, i);
-        const selectionOrder = selectedIndices.indexOf(i);
-        const isSelected = selectionOrder !== -1;
-        const isHidden = allSelected && !isSelected;
-
-        return (
-          <motion.button
-            key={i}
-            className="absolute w-[90px] cursor-pointer sm:w-[100px]"
-            initial={{ opacity: 0, y: 80, rotate: 0 }}
-            animate={{
-              opacity: isHidden ? 0 : 1,
-              y: isSelected ? -60 : offsetY,
-              x: offsetX,
-              rotate: isSelected ? 0 : rotation,
-              scale: isHidden ? 0.8 : isSelected ? 1.1 : 1,
-            }}
-            whileHover={
-              !isSelected && !allSelected
-                ? { scale: 1.08, y: offsetY - 12, zIndex: 20 }
-                : undefined
-            }
-            whileTap={
-              !isSelected && !allSelected ? { scale: 0.95 } : undefined
-            }
-            transition={{
-              type: "spring",
-              stiffness: 200,
-              damping: 20,
-              delay: allSelected ? 0 : i * 0.05,
-            }}
-            onClick={() => !isSelected && !allSelected && onSelect(i)}
-            style={{
-              zIndex: isSelected
-                ? 20 + selectionOrder
-                : count - Math.abs(i - Math.floor(count / 2)),
-              filter: !isSelected && !allSelected ? "drop-shadow(0 8px 16px rgba(0,0,0,0.4))" : undefined,
-            }}
-          >
-            {/* 공중 둥둥 떠있는 애니메이션 */}
-            <motion.div
-              animate={
-                !isSelected && !allSelected
-                  ? { y: [0, -6, 0, -3, 0], rotate: [0, -0.5, 0, 0.5, 0] }
-                  : undefined
-              }
-              transition={{
-                duration: 3 + i * 0.4,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
+    <div
+      ref={containerRef}
+      className="relative flex justify-center select-none"
+      style={{
+        height: 220,
+        perspective: "800px",
+        perspectiveOrigin: "50% -100px",
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* 좌우 버튼 */}
+      {!allSelected && (
+        <>
+          {!atStart && (
+            <button
+              onClick={() => nudge(-1)}
+              className="absolute left-1 top-1/2 z-40 -translate-y-1/2 rounded-full bg-black/30 px-2 py-3 text-white/60 backdrop-blur-sm transition hover:bg-black/50 hover:text-white"
             >
-              <CardBack deckStyle={deckStyle} />
-              {/* 선택된 카드에 포지션 라벨 */}
-              {isSelected && (
-                <motion.div
-                  className="absolute -bottom-7 left-0 right-0 text-center"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                >
-                  <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
-                    {POSITION_LABELS[selectionOrder]}
-                  </span>
-                </motion.div>
-              )}
+              ‹
+            </button>
+          )}
+          {atStart && (
+            <div className="pointer-events-none absolute left-2 top-1/2 z-40 -translate-y-1/2 rounded-full bg-black/30 px-2 py-1 text-[10px] text-white/50 backdrop-blur-sm">
+              끝
+            </div>
+          )}
+          {!atEnd && (
+            <button
+              onClick={() => nudge(1)}
+              className="absolute right-1 top-1/2 z-40 -translate-y-1/2 rounded-full bg-black/30 px-2 py-3 text-white/60 backdrop-blur-sm transition hover:bg-black/50 hover:text-white"
+            >
+              ›
+            </button>
+          )}
+          {atEnd && (
+            <div className="pointer-events-none absolute right-2 top-1/2 z-40 -translate-y-1/2 rounded-full bg-black/30 px-2 py-1 text-[10px] text-white/50 backdrop-blur-sm">
+              끝
+            </div>
+          )}
+        </>
+      )}
+
+      {/* 마우스 휠 안내 (PC) */}
+      {!allSelected && offset === 0 && (
+        <motion.div
+          className="pointer-events-none absolute -top-8 z-50 text-[10px] text-white/40"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
+        >
+          스크롤로 카드를 돌려보세요
+        </motion.div>
+      )}
+
+      {/* 선택된 카드 — 뉘임 밖, 상단에 정면으로 표시 */}
+      {selectedIndices.length > 0 && (
+        <div className="absolute -top-[280px] left-0 right-0 z-[60] flex justify-center gap-3">
+          {selectedIndices.map((cardIdx, order) => (
+            <motion.div
+              key={cardIdx}
+              className="flex flex-col items-center"
+              initial={{ opacity: 0, y: 100, scale: 0.5 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 200, damping: 20, delay: order * 0.1 }}
+            >
+              <div className="w-[80px]">
+                <CardBack deckStyle={deckStyle} detailed />
+              </div>
+              <span className="mt-1.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
+                {POSITION_LABELS[order]}
+              </span>
             </motion.div>
-          </motion.button>
-        );
-      })}
+          ))}
+        </div>
+      )}
+
+      {/* 부채꼴 카드 — 뉘임 적용 */}
+      <div
+        className="absolute"
+        style={{
+          width: 90,
+          left: "50%",
+          transform: "translateX(-50%) rotateX(68deg)",
+          transformStyle: "preserve-3d",
+          top: 0,
+        }}
+      >
+        {Array.from({ length: count }).map((_, i) => {
+          const selectionOrder = selectedIndices.indexOf(i);
+          const isSelected = selectionOrder !== -1;
+          const baseAngle = count === 1
+            ? 0
+            : -TOTAL_ARC / 2 + (TOTAL_ARC / (count - 1)) * i;
+          const angle = baseAngle + offset;
+
+          return (
+            <SpreadCard
+              key={i}
+              index={i}
+              angle={angle}
+              deckStyle={deckStyle}
+              selectionOrder={selectionOrder}
+              isSelected={isSelected}
+              isHidden={(allSelected && !isSelected) || isSelected}
+              allSelected={allSelected}
+              onSelect={() => !allSelected && !isSelected && onSelect(i)}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

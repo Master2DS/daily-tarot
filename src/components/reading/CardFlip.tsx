@@ -63,7 +63,7 @@ export default function CardFlip({
         >
           {/* 뒷면 */}
           <div className={`backface-hidden ${showFront ? "invisible" : ""}`}>
-            <CardBack deckStyle={deckStyle} />
+            <CardBack deckStyle={deckStyle} detailed />
           </div>
 
           {/* 앞면 */}

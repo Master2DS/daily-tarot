@@ -43,11 +43,10 @@ export function drawCard(excludeIds: string[] = []): {
 
 /**
  * 화면에 보여줄 카드 수 (뒷면, 시각적 선택용)
- * 3카드 스프레드이므로 최소 5장, 넓으면 7장 표시
+ * 시각적으로 풍성하게 많은 카드를 부채꼴로 펼침
  */
-export function getSpreadCount(screenWidth: number): number {
-  if (screenWidth < 380) return 5;
-  return 7;
+export function getSpreadCount(): number {
+  return 78;
 }
 
 /**
@@ -55,7 +54,7 @@ export function getSpreadCount(screenWidth: number): number {
  * 카드가 원호를 따라 배치되며, 각 카드는 원호의 접선 방향으로 기울어진다.
  */
 export function getCardRotation(count: number, index: number): number {
-  const totalAngle = count <= 5 ? 50 : 70;
+  const totalAngle = Math.min(count * 5, 120);
   if (count === 1) return 0;
   const step = totalAngle / (count - 1);
   return -totalAngle / 2 + step * index;
@@ -63,9 +62,10 @@ export function getCardRotation(count: number, index: number): number {
 
 /**
  * 반원(아치) 카드 배치의 X 오프셋을 계산한다.
+ * 카드가 많아도 화면 안에 겹쳐서 부채꼴로 펼쳐짐
  */
 export function getCardOffsetX(count: number, index: number): number {
-  const totalWidth = count <= 5 ? 240 : 300;
+  const totalWidth = Math.min(count * 20, 340);
   if (count === 1) return 0;
   const step = totalWidth / (count - 1);
   return -totalWidth / 2 + step * index;
@@ -79,5 +79,5 @@ export function getCardOffsetY(count: number, index: number): number {
   if (count === 1) return 0;
   const center = (count - 1) / 2;
   const normalized = (index - center) / center; // -1 ~ 1
-  return normalized * normalized * 40; // 양쪽 끝이 40px 아래로
+  return normalized * normalized * 60;
 }

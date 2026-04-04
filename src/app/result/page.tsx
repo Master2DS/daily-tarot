@@ -79,8 +79,26 @@ export default function ResultPage() {
   const { drawnCards, reading, category, deckStyle } = data;
   const otherTeller = OTHER_TELLER_NAMES[category];
 
+  const tableBg: Record<string, string> = {
+    minimal: "/characters/table/luna.jpeg",
+    art_nouveau: "/characters/table/kai.jpeg",
+    dark: "/characters/table/jaei.jpeg",
+    pastel: "/characters/table/noa.jpeg",
+  };
+
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 py-8">
+    <main className="relative mx-auto min-h-dvh max-w-md overflow-hidden">
+      {/* 캐릭터 배경 — 선택 화면과 동일 구조 */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src={tableBg[deckStyle] || tableBg.dark}
+          alt=""
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
+      </div>
+
+      <div className="relative z-10 px-4 py-8">
       {/* 카테고리 */}
       <motion.p
         className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted"
@@ -227,9 +245,10 @@ export default function ResultPage() {
         </button>
       </motion.div>
 
-      <footer className="mt-8 pb-6 text-center text-[10px] text-muted/30">
+      <footer className="mt-8 pb-6 text-center text-[10px] text-white/20">
         본 서비스는 오락 목적이며, 실제 미래를 예측하지 않습니다.
       </footer>
+      </div>
     </main>
   );
 }

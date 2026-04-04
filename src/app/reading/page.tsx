@@ -57,7 +57,7 @@ function ReadingContent() {
     }
     // 이전 결과 캐시 클리어
     sessionStorage.removeItem("starlight_result");
-    const count = getSpreadCount(window.innerWidth);
+    const count = getSpreadCount();
     setSpreadCount(count);
     trackSpreadStart(count);
   }, [router]);
@@ -206,7 +206,7 @@ function ReadingContent() {
 
       {/* 카드 펼치기 + 선택 — 하단 공중 배치 */}
       {phase === "spread" && (
-        <div className="relative z-10 mt-auto mb-12">
+        <div className="relative z-10 mt-auto mb-[180px]">
           <CardSpread
             count={spreadCount}
             deckStyle={deckStyle}
@@ -231,16 +231,50 @@ function ReadingContent() {
       {/* 로딩 — 카드 뒤집힌 후 AI 해석 대기 */}
       {phase === "revealed" && !reading && (
         <motion.div
-          className="mt-6 flex flex-col items-center gap-3"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
-          <motion.div
-            className="h-6 w-6 rounded-full border-2 border-amber-300/30 border-t-amber-300"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p className="text-sm text-muted">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="relative flex items-center justify-center">
+            {/* 퍼지는 파동 링 */}
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                className="absolute h-16 w-16 rounded-full border border-amber-300/40"
+                initial={{ scale: 0.5, opacity: 0.8 }}
+                animate={{ scale: 2.5, opacity: 0 }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  delay: i * 0.6,
+                  ease: "easeOut",
+                }}
+              />
+            ))}
+            {/* 중앙 빛나는 구슬 */}
+            <motion.div
+              className="relative h-12 w-12 rounded-full bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-400"
+              animate={{
+                scale: [1, 1.2, 1],
+                boxShadow: [
+                  "0 0 20px rgba(255,215,0,0.3)",
+                  "0 0 40px rgba(255,215,0,0.6)",
+                  "0 0 20px rgba(255,215,0,0.3)",
+                ],
+              }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <motion.span
+                className="absolute inset-0 flex items-center justify-center text-lg"
+                animate={{ rotate: [0, 360] }}
+                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+              >
+                ✦
+              </motion.span>
+            </motion.div>
+          </div>
+          <p className="relative text-sm font-medium text-amber-200/80">
             별빛이 카드를 해석하고 있어요...
           </p>
         </motion.div>

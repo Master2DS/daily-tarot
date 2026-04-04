@@ -36,6 +36,8 @@ function setData(data: DailyData): void {
 }
 
 export function canDrawToday(): boolean {
+  // 개발 중 쿨타임 비활성화
+  if (process.env.NODE_ENV === "development") return true;
   const data = getData();
   if (!data) return true;
   if (data.date !== getTodayKST()) return true;
