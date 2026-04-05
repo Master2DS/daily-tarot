@@ -11,6 +11,7 @@ interface CardSpreadProps {
   selectedIndices: number[];
   selectionsNeeded: number;
   onSelect: (index: number) => void;
+  onDeselect: (index: number) => void;
 }
 
 const POSITION_LABELS = ["과거", "현재", "미래"];
@@ -23,19 +24,19 @@ function SpreadCard({
   index,
   angle,
   deckStyle,
-  selectionOrder,
   isSelected,
   isHidden,
   allSelected,
+  spreadComplete,
   onSelect,
 }: {
   index: number;
   angle: number;
   deckStyle: DeckStyle;
-  selectionOrder: number;
   isSelected: boolean;
   isHidden: boolean;
   allSelected: boolean;
+  spreadComplete: boolean;
   onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -60,7 +61,7 @@ function SpreadCard({
           : "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
         transition: "filter 0.15s ease",
       }}
-      initial={{ rotate: 0, scale: 0.3, opacity: 0, y: 200 }}
+      initial={spreadComplete ? { rotate: angle, scale: 1, opacity: 1, y: 0 } : { rotate: 0, scale: 0.3, opacity: 0, y: 200 }}
       animate={{
         rotate: angle,
         scale: 1,
@@ -68,12 +69,10 @@ function SpreadCard({
         y: 0,
       }}
       whileTap={canHover ? { scale: 0.95 } : undefined}
-      transition={{
-        type: "spring",
-        stiffness: 250,
-        damping: 20,
-        delay: index * 0.02,
-      }}
+      transition={spreadComplete
+        ? { type: "spring", stiffness: 300, damping: 30 }
+        : { type: "spring", stiffness: 250, damping: 20, delay: index * 0.02 }
+      }
       onClick={onSelect}
     >
       <CardBack deckStyle={deckStyle} />
@@ -88,12 +87,20 @@ export default function CardSpread({
   selectedIndices,
   selectionsNeeded,
   onSelect,
+  onDeselect,
 }: CardSpreadProps) {
   const allSelected = selectedIndices.length >= selectionsNeeded;
   const containerRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
   const offsetRef = useRef(0);
   const maxOffset = TOTAL_ARC / 2;
+
+  // 초기 펼침 애니메이션 완료 추적
+  const [spreadComplete, setSpreadComplete] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSpreadComplete(true), count * 20 + 600);
+    return () => clearTimeout(timer);
+  }, [count]);
 
   const clamp = useCallback(
     (v: number) => Math.max(-maxOffset, Math.min(maxOffset, v)),
@@ -255,24 +262,32 @@ export default function CardSpread({
         </motion.div>
       )}
 
-      {/* 선택된 카드 — 뉘임 밖, 상단에 정면으로 표시 */}
+      {/* 선택된 카드 — 뉘임 밖, 상단에 정면으로 표시 (클릭으로 취소) */}
       {selectedIndices.length > 0 && (
         <div className="absolute -top-[280px] left-0 right-0 z-[60] flex justify-center gap-3">
           {selectedIndices.map((cardIdx, order) => (
-            <motion.div
+            <motion.button
               key={cardIdx}
               className="flex flex-col items-center"
               initial={{ opacity: 0, y: 100, scale: 0.5 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
+              whileTap={{ scale: 0.9 }}
               transition={{ type: "spring", stiffness: 200, damping: 20, delay: order * 0.1 }}
+              onClick={() => !allSelected && onDeselect(cardIdx)}
+              title="다시 누르면 선택 취소"
             >
-              <div className="w-[80px]">
+              <div className="relative w-[80px]">
                 <CardBack deckStyle={deckStyle} detailed />
+                {!allSelected && (
+                  <div className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500/80 text-[8px] text-white">
+                    ✕
+                  </div>
+                )}
               </div>
               <span className="mt-1.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
                 {POSITION_LABELS[order]}
               </span>
-            </motion.div>
+            </motion.button>
           ))}
         </div>
       )}
@@ -302,10 +317,10 @@ export default function CardSpread({
               index={i}
               angle={angle}
               deckStyle={deckStyle}
-              selectionOrder={selectionOrder}
               isSelected={isSelected}
               isHidden={(allSelected && !isSelected) || isSelected}
               allSelected={allSelected}
+              spreadComplete={spreadComplete}
               onSelect={() => !allSelected && !isSelected && onSelect(i)}
             />
           );

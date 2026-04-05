@@ -62,6 +62,14 @@ function ReadingContent() {
     trackSpreadStart(count);
   }, [router]);
 
+  // 카드 선택 취소
+  const handleCardDeselect = useCallback(
+    (index: number) => {
+      setSelectedIndices((prev) => prev.filter((i) => i !== index));
+    },
+    []
+  );
+
   // 카드 선택 (3장까지)
   const handleCardSelect = useCallback(
     (index: number) => {
@@ -213,6 +221,7 @@ function ReadingContent() {
             selectedIndices={selectedIndices}
             selectionsNeeded={3}
             onSelect={handleCardSelect}
+            onDeselect={handleCardDeselect}
           />
         </div>
       )}
