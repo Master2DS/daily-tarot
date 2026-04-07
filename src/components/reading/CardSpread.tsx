@@ -43,10 +43,6 @@ function SpreadCard({
   const canHover = !isSelected && !allSelected;
   const isHover = canHover && hovered;
 
-  // 선택된 카드나 화면 밖 카드는 렌더링 스킵
-  if (isSelected || isHidden) return null;
-  if (Math.abs(angle) > VISIBLE_ARC) return null;
-
   return (
     <motion.button
       className="absolute cursor-pointer"
@@ -311,14 +307,19 @@ export default function CardSpread({
             : -TOTAL_ARC / 2 + (TOTAL_ARC / (count - 1)) * i;
           const angle = baseAngle + offset;
 
+          // 뷰포트 밖 + 선택된 카드는 아예 렌더링하지 않음 (78장 최적화)
+          const isHidden = (allSelected && !isSelected) || isSelected;
+          if (isHidden || isSelected) return null;
+          if (Math.abs(angle) > VISIBLE_ARC) return null;
+
           return (
             <SpreadCard
               key={i}
               index={i}
               angle={angle}
               deckStyle={deckStyle}
-              isSelected={isSelected}
-              isHidden={(allSelected && !isSelected) || isSelected}
+              isSelected={false}
+              isHidden={false}
               allSelected={allSelected}
               spreadComplete={spreadComplete}
               onSelect={() => !allSelected && !isSelected && onSelect(i)}

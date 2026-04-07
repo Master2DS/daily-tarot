@@ -1,21 +1,29 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "framer-motion";
 import type {
   DrawnCard,
   DeckStyle,
   Category,
+  TarotCard,
+  Orientation,
   ThreeCardReadingResponse,
 } from "@/types";
-import { CATEGORY_LABELS, POSITION_LABELS } from "@/types";
-import CardPlaceholder from "@/components/reading/CardPlaceholder";
+import { POSITION_LABELS } from "@/types";
 import SecondOpinionCTA from "@/components/result/SecondOpinionCTA";
 import BonusCardCTA from "@/components/result/BonusCardCTA";
 import ShareButtons from "@/components/result/ShareButtons";
 import { trackResultView, trackSecondOpinionClick } from "@/lib/analytics";
 
+/* ── 타입 ── */
 interface ResultData {
   drawnCards: DrawnCard[];
   reading: ThreeCardReadingResponse;
@@ -30,12 +38,165 @@ const OTHER_TELLER_NAMES: Record<Category, { name: string; icon: string }> = {
   finance: { name: "카이", icon: "📜" },
 };
 
+function getCardImagePath(
+  card: TarotCard,
+  deckStyle: DeckStyle,
+): string | null {
+  if (card.arcana === "major") {
+    return `/cards/${deckStyle}/major_${String(card.number).padStart(2, "0")}.png`;
+  }
+  return null;
+}
+
+/* ── 결과 카드 (3D 플립: 앞면=카드, 뒷면=해석) ── */
+function ResultCard({
+  drawn,
+  deckStyle,
+  interpretation,
+}: {
+  drawn: DrawnCard;
+  deckStyle: DeckStyle;
+  interpretation: string;
+}) {
+  const [flipped, setFlipped] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const imagePath = getCardImagePath(drawn.card, deckStyle);
+
+  return (
+    <div
+      className="perspective-1000 relative w-full cursor-pointer"
+      onClick={() => setFlipped((f) => !f)}
+    >
+      <motion.div
+        className="preserve-3d relative w-full"
+        animate={{ rotateY: flipped ? 180 : 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      >
+        {/* ── 앞면: 카드 이미지 ── */}
+        <div className="backface-hidden relative w-full overflow-hidden rounded-[14px] bg-white p-2.5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]">
+          {/* 위치 배지 */}
+          <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2">
+            <div className="flex items-center gap-1.5 rounded-full border-[0.2px] border-black/20 bg-[#222124]/30 px-4 py-1 backdrop-blur-sm">
+              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#fb0]">
+                {POSITION_LABELS[drawn.position]}
+              </span>
+              <span className="text-xs font-black text-white">
+                {drawn.card.name_ko}
+              </span>
+            </div>
+          </div>
+
+          {imagePath && !imgError ? (
+            <div className="relative aspect-[9/14] overflow-hidden border border-[#222124]">
+              <img
+                src={imagePath}
+                alt={`${drawn.card.name_ko} - ${drawn.orientation === "upright" ? "정위치" : "역위치"}`}
+                className={`h-full w-full object-cover ${drawn.orientation === "reversed" ? "rotate-180" : ""}`}
+                onError={() => setImgError(true)}
+              />
+            </div>
+          ) : (
+            <CardFallback card={drawn.card} orientation={drawn.orientation} />
+          )}
+          <div className="flex items-center justify-center border border-[#222124] bg-[#d7ccb5] py-1">
+            <p className="font-kirang text-lg text-[#222124]">
+              {drawn.card.name_en}
+            </p>
+          </div>
+        </div>
+
+        {/* ── 뒷면: 해석 텍스트 (앞면과 동일 크기) ── */}
+        <div
+          className="backface-hidden absolute inset-0 w-full overflow-hidden rounded-[14px] bg-[#1a1730] p-5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]"
+          style={{ transform: "rotateY(180deg)" }}
+        >
+          <div className="flex h-full flex-col">
+            {/* 상단: 위치 + 카드명 */}
+            <div className="mb-3 flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#fb0]">
+                {POSITION_LABELS[drawn.position]}
+              </span>
+              <span className="text-xs font-medium text-foreground/60">
+                {drawn.card.name_ko}
+              </span>
+              <span className="text-[10px] text-muted">
+                {drawn.orientation === "upright" ? "정위치" : "역위치"}
+              </span>
+            </div>
+
+            <div className="mb-3 h-px bg-primary/20" />
+
+            {/* 해석 텍스트 */}
+            <div className="flex-1 overflow-y-auto">
+              <p className="text-[14px] leading-relaxed text-foreground/85">
+                {interpretation}
+              </p>
+            </div>
+
+            <p className="mt-3 text-center text-[10px] text-muted/40">
+              탭하여 카드 보기
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function CardFallback({
+  card,
+  orientation,
+}: {
+  card: TarotCard;
+  orientation: Orientation;
+}) {
+  return (
+    <div className="flex aspect-[9/14] flex-col items-center justify-center border border-[#222124] bg-gradient-to-br from-indigo-950 to-violet-950 text-center">
+      <span className="text-[9px] uppercase text-white/25">
+        {card.arcana === "major"
+          ? `${card.number}`
+          : `${card.suit} ${card.number}`}
+      </span>
+      <h3 className="text-sm font-bold text-amber-400">{card.name_ko}</h3>
+      <p className="text-[9px] text-white/40">{card.name_en}</p>
+      <span className="mt-1 rounded-full border border-white/10 px-1.5 py-0.5 text-[8px] text-white/40">
+        {orientation === "upright" ? "정위치" : "역위치"}
+      </span>
+    </div>
+  );
+}
+
+/* ── 메인 페이지 ── */
 export default function ResultPage() {
   const router = useRouter();
   const [data, setData] = useState<ResultData | null>(null);
   const [secondOpinion, setSecondOpinion] = useState<string | null>(null);
   const [secondLoading, setSecondLoading] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(1); // 현재(present) 카드부터
 
+  /* ── 캐러셀 ── */
+  const CARD_W = 253;
+  const SLIDE_GAP = 16;
+  const SLIDE_W = CARD_W + SLIDE_GAP; // 269px — 카드+간격
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [containerW, setContainerW] = useState(0);
+  const trackX = useMotionValue(0);
+  const idxRef = useRef(1);
+  idxRef.current = currentIndex;
+
+  // 스냅 위치: 현재 카드를 컨테이너 중앙에 배치
+  const snapX = (idx: number) =>
+    containerW ? -idx * SLIDE_W + (containerW - SLIDE_W) / 2 : 0;
+
+  // 손 회전: 드래그 오프셋에 비례, 손목(상단) 기준 회전
+  const handRotate = useTransform(trackX, (x) => {
+    if (!containerW) return 0;
+    const snap = snapX(idxRef.current);
+    const delta = x - snap;
+    return Math.max(-12, Math.min(12, -(delta / SLIDE_W) * 25));
+  });
+
+  /* ── 데이터 로드 ── */
   useEffect(() => {
     const raw = sessionStorage.getItem("starlight_result");
     if (!raw) {
@@ -47,11 +208,78 @@ export default function ResultPage() {
     trackResultView(parsed.category);
   }, [router]);
 
+  /* ── 컨테이너 폭 측정 ── */
+  useEffect(() => {
+    if (!carouselRef.current || !data) return;
+    const measure = () => {
+      const w = carouselRef.current!.offsetWidth;
+      setContainerW(w);
+      // 초기 위치: present 카드(인덱스 1)
+      trackX.set(-1 * SLIDE_W + (w - SLIDE_W) / 2);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [data, trackX, SLIDE_W]);
+
+  /* ── 인덱스 변경 → 스냅 애니메이션 ── */
+  useEffect(() => {
+    if (!containerW) return;
+    animate(trackX, snapX(currentIndex), {
+      type: "spring",
+      stiffness: 300,
+      damping: 30,
+    });
+  }, [currentIndex, containerW, trackX]);
+
+  /* ── PC 휠 ── */
+  const wheelLock = useRef(false);
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (wheelLock.current) return;
+    const delta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 15) return;
+    wheelLock.current = true;
+    if (delta > 0) setCurrentIndex((p) => Math.min(p + 1, 2));
+    else setCurrentIndex((p) => Math.max(p - 1, 0));
+    setTimeout(() => {
+      wheelLock.current = false;
+    }, 400);
+  }, []);
+
+  /* ── 터치 스와이프 ── */
+  const touchStartX = useRef(0);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (!containerW) return;
+      const dx = e.touches[0].clientX - touchStartX.current;
+      const snap = -idxRef.current * SLIDE_W + (containerW - SLIDE_W) / 2;
+      trackX.set(snap + dx);
+    },
+    [containerW, trackX, SLIDE_W],
+  );
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - touchStartX.current;
+      let newIdx = idxRef.current;
+      if (dx < -50) newIdx = Math.min(newIdx + 1, 2);
+      else if (dx > 50) newIdx = Math.max(newIdx - 1, 0);
+      setCurrentIndex(newIdx);
+    },
+    [],
+  );
+
+  /* ── 세컨드 오피니언 ── */
   const handleSecondOpinion = useCallback(async () => {
     if (!data || secondOpinion) return;
     setSecondLoading(true);
     trackSecondOpinionClick(data.category);
-
     try {
       const res = await fetch("/api/second-opinion", {
         method: "POST",
@@ -79,175 +307,183 @@ export default function ResultPage() {
   const { drawnCards, reading, category, deckStyle } = data;
   const otherTeller = OTHER_TELLER_NAMES[category];
 
-  const tableBg: Record<string, string> = {
-    minimal: "/characters/table/luna.jpeg",
-    art_nouveau: "/characters/table/kai.jpeg",
-    dark: "/characters/table/jaei.jpeg",
-    pastel: "/characters/table/noa.jpeg",
-  };
-
   return (
     <main className="relative mx-auto min-h-dvh max-w-md overflow-hidden">
-      {/* 캐릭터 배경 — 선택 화면과 동일 구조 */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={tableBg[deckStyle] || tableBg.dark}
-          alt=""
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
-      </div>
-
-      <div className="relative z-10 px-4 py-8">
-      {/* 카테고리 */}
-      <motion.p
-        className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-      >
-        {CATEGORY_LABELS[category]} · 3카드 스프레드
-      </motion.p>
-
-      {/* 3카드 표시 */}
-      <div className="mb-8 flex items-start justify-center gap-2.5 sm:gap-3">
-        {drawnCards.map((drawn, i) => (
+      <div className="relative z-10">
+        {/* ── 캐릭터 손 (손끝만 노출, Figma 47:53 기준) ── */}
+        <div
+          className="pointer-events-none relative overflow-hidden"
+          style={{ width: 300, height: 180, marginLeft: "calc(50% - 200px)" }}
+        >
           <motion.div
-            key={drawn.position}
-            className="flex flex-col items-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.15, duration: 0.5 }}
+            className="absolute"
+            style={{
+              width: 300,
+              top: -210,
+              rotate: handRotate,
+              transformOrigin: "50% 0%",
+            }}
           >
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-accent-gold/70">
-              {POSITION_LABELS[drawn.position]}
-            </p>
-            <div className="w-[120px] sm:w-[135px]">
-              <CardPlaceholder
-                card={drawn.card}
-                deckStyle={deckStyle}
-                orientation={drawn.orientation}
-                className="shadow-lg shadow-primary/10"
-              />
-            </div>
+            {/* Shadow — rotate(-11deg), 손 뒤 레이어 */}
+            <img
+              src="/characters/table/hands_shadow.png"
+              alt=""
+              className="absolute z-0 w-[200px] opacity-40"
+              style={{ transform: "rotate(-11deg)", left: 15, top: 5 }}
+            />
+            {/* Hand — 회전 없음, shadow 오른쪽 오프셋 */}
+            <img
+              src="/characters/table/hands.png"
+              alt=""
+              className="absolute z-10 w-[200px]"
+              style={{ left: 55, top: 10 }}
+            />
           </motion.div>
-        ))}
-      </div>
+        </div>
 
-      {/* 각 카드 해석 */}
-      <div className="mb-6 space-y-4">
-        {reading.cards.map((cardReading, i) => (
+        {/* ── 제목 ── */}
+        <p className="mb-1 text-center text-xs font-medium uppercase tracking-widest text-muted">
+          오늘의 카드 스프레드
+        </p>
+        <p className="mb-4 text-center text-[10px] text-muted/60">
+          탭하여 카드 결과보기
+        </p>
+
+        {/* ── 카드 캐러셀 (스와이프/휠) ── */}
+        <div
+          ref={carouselRef}
+          className="relative overflow-hidden"
+          onWheel={handleWheel}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <motion.div className="flex" style={{ x: trackX }}>
+            {drawnCards.map((drawn, i) => (
+              <div
+                key={drawn.position}
+                className="shrink-0"
+                style={{ width: CARD_W, marginRight: SLIDE_GAP }}
+              >
+                <ResultCard
+                  drawn={drawn}
+                  deckStyle={deckStyle}
+                  interpretation={reading.cards[i]?.interpretation ?? ""}
+                />
+              </div>
+            ))}
+          </motion.div>
+
+          {/* 인디케이터 */}
+          <div className="mt-4 flex justify-center gap-2">
+            {drawnCards.map((d, i) => (
+              <button
+                key={d.position}
+                onClick={() => setCurrentIndex(i)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === currentIndex
+                    ? "w-6 bg-accent-gold"
+                    : "w-1.5 bg-muted/30"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* ── 하단 컨텐츠 ── */}
+        <div className="px-4 pt-6">
+          {/* 스토리 (카드의 흐름) */}
+          {reading.story && (
+            <motion.div
+              className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-primary-light/60">
+                카드의 흐름
+              </p>
+              <p className="text-sm leading-relaxed text-foreground/80">
+                {reading.story}
+              </p>
+            </motion.div>
+          )}
+
+          {/* 핵심 메시지 */}
           <motion.div
-            key={cardReading.position}
-            className="rounded-xl border border-surface-light bg-surface/60 px-4 py-3"
+            className="mb-6 flex flex-col items-center gap-2 rounded-2xl border border-accent-gold/20 bg-accent-gold/5 px-6 py-4"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 + i * 0.2 }}
+            transition={{ delay: 0.5 }}
           >
-            <div className="mb-1.5 flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-accent-gold">
-                {POSITION_LABELS[cardReading.position as keyof typeof POSITION_LABELS]}
-              </span>
-              <span className="text-xs text-muted">
-                {cardReading.cardName}
-              </span>
-            </div>
-            <p className="text-sm leading-relaxed text-foreground/80">
-              {cardReading.interpretation}
+            <p className="text-xs font-medium uppercase tracking-[1.2px] text-accent-gold/60">
+              오늘의 핵심 메시지
+            </p>
+            <p className="w-full text-base font-semibold leading-relaxed text-accent-gold">
+              ✨ {reading.keyMessage}
+            </p>
+            <p className="text-xs font-medium uppercase tracking-[1.2px] text-accent-gold/60">
+              오늘의 핵심 메시지
             </p>
           </motion.div>
-        ))}
-      </div>
 
-      {/* 스토리 */}
-      {reading.story && (
-        <motion.div
-          className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-        >
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-primary-light/60">
-            카드의 흐름
-          </p>
-          <p className="text-sm leading-relaxed text-foreground/80">
-            {reading.story}
-          </p>
-        </motion.div>
-      )}
+          {/* 세컨드 오피니언 */}
+          {!secondOpinion && (
+            <SecondOpinionCTA
+              currentCategory={category}
+              onRequest={handleSecondOpinion}
+              disabled={secondLoading}
+            />
+          )}
+          {secondOpinion && (
+            <motion.div
+              className="mt-6 rounded-2xl border border-accent-rose/20 bg-accent-rose/5 px-5 py-4"
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-accent-rose/60">
+                {otherTeller.icon} {otherTeller.name}의 다른 관점
+              </p>
+              <p className="text-sm leading-relaxed text-foreground/80">
+                {secondOpinion}
+              </p>
+            </motion.div>
+          )}
 
-      {/* 핵심 메시지 */}
-      <motion.div
-        className="mb-6 rounded-2xl border border-accent-gold/20 bg-accent-gold/5 px-5 py-4 text-center"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2 }}
-      >
-        <p className="text-xs font-medium uppercase tracking-widest text-accent-gold/60">
-          오늘의 핵심 메시지
-        </p>
-        <p className="mt-2 text-sm font-semibold text-accent-gold sm:text-base">
-          ✨ {reading.keyMessage}
-        </p>
-      </motion.div>
+          {/* 보너스 카드 */}
+          <BonusCardCTA
+            excludeCardIds={drawnCards.map((d) => d.card.id)}
+            deckStyle={deckStyle}
+          />
 
-      {/* 다른 점술사 의견 */}
-      {!secondOpinion && (
-        <SecondOpinionCTA
-          currentCategory={category}
-          onRequest={handleSecondOpinion}
-          disabled={secondLoading}
-        />
-      )}
+          {/* 공유 */}
+          <ShareButtons
+            cardName={drawnCards.map((d) => d.card.name_ko).join(" · ")}
+            keyMessage={reading.keyMessage}
+            category={category}
+            reading={reading}
+          />
 
-      {/* 세컨드 오피니언 결과 */}
-      {secondOpinion && (
-        <motion.div
-          className="mt-6 rounded-2xl border border-accent-rose/20 bg-accent-rose/5 px-5 py-4"
-          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-accent-rose/60">
-            {otherTeller.icon} {otherTeller.name}의 다른 관점
-          </p>
-          <p className="text-sm leading-relaxed text-foreground/80">
-            {secondOpinion}
-          </p>
-        </motion.div>
-      )}
+          {/* 홈으로 */}
+          <motion.div
+            className="mt-10 text-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+          >
+            <button
+              onClick={() => router.push("/?phase=select")}
+              className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-foreground"
+            >
+              점술사 선택으로 돌아가기
+            </button>
+          </motion.div>
 
-      {/* 숨은 행운 카드 */}
-      <BonusCardCTA
-        excludeCardIds={drawnCards.map((d) => d.card.id)}
-        deckStyle={deckStyle}
-      />
-
-      {/* SNS 공유 */}
-      <ShareButtons
-        cardName={drawnCards.map((d) => d.card.name_ko).join(" · ")}
-        keyMessage={reading.keyMessage}
-        category={category}
-        reading={reading}
-      />
-
-      {/* 홈으로 */}
-      <motion.div
-        className="mt-10 text-center"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-      >
-        <button
-          onClick={() => router.push("/?phase=select")}
-          className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-foreground"
-        >
-          점술사 선택으로 돌아가기
-        </button>
-      </motion.div>
-
-      <footer className="mt-8 pb-6 text-center text-[10px] text-white/20">
-        본 서비스는 오락 목적이며, 실제 미래를 예측하지 않습니다.
-      </footer>
+          <footer className="mt-8 pb-6 text-center text-[10px] text-white/20">
+            본 서비스는 오락 목적이며, 실제 미래를 예측하지 않습니다.
+          </footer>
+        </div>
       </div>
     </main>
   );

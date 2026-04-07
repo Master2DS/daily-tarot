@@ -59,3 +59,8 @@ body {
 .preserve-3d {
   transform-style: preserve-3d;
 }
+
+/* BM Kirang Haerang — 카드 이름 표시용 */
+.font-kirang {
+  font-family: 'BM Kirang Haerang', cursive;
+}
