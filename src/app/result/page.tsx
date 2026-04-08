@@ -18,8 +18,8 @@ import type {
   ThreeCardReadingResponse,
 } from "@/types";
 import { POSITION_LABELS } from "@/types";
-import SecondOpinionCTA from "@/components/result/SecondOpinionCTA";
 import BonusCardCTA from "@/components/result/BonusCardCTA";
+import HandDrawnBorder from "@/components/result/HandDrawnBorder";
 import ShareButtons from "@/components/result/ShareButtons";
 import { trackResultView, trackSecondOpinionClick } from "@/lib/analytics";
 
@@ -74,10 +74,10 @@ function ResultCard({
       >
         {/* ── 앞면: 카드 이미지 ── */}
         <div className="backface-hidden relative w-full overflow-hidden rounded-[14px] bg-white p-2.5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]">
-          {/* 위치 배지 */}
-          <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2">
-            <div className="flex items-center gap-1.5 rounded-full border-[0.2px] border-black/20 bg-[#222124]/30 px-4 py-1 backdrop-blur-sm">
-              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#fb0]">
+          {/* 위치 배지 — 카드 중앙, 배경 흐림 */}
+          <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+            <div className="flex items-center gap-1.5 rounded-full border-[0.5px] border-white/20 bg-[rgba(47,47,47,0.5)] px-4 py-1.5 shadow-[0px_10px_10px_rgba(0,0,0,0.25)] backdrop-blur-[5px]">
+              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#c9a989]">
                 {POSITION_LABELS[drawn.position]}
               </span>
               <span className="text-xs font-black text-white">
@@ -87,7 +87,7 @@ function ResultCard({
           </div>
 
           {imagePath && !imgError ? (
-            <div className="relative aspect-[9/14] overflow-hidden border border-[#222124]">
+            <div className="relative aspect-[9/14] overflow-hidden border border-[#0b0d06]">
               <img
                 src={imagePath}
                 alt={`${drawn.card.name_ko} - ${drawn.orientation === "upright" ? "정위치" : "역위치"}`}
@@ -98,42 +98,49 @@ function ResultCard({
           ) : (
             <CardFallback card={drawn.card} orientation={drawn.orientation} />
           )}
-          <div className="flex items-center justify-center border border-[#222124] bg-[#d7ccb5] py-1">
-            <p className="font-kirang text-lg text-[#222124]">
+          <div className="flex items-center justify-center border border-[#0b0d06] bg-[#d7ccb5] py-1">
+            <p className="font-kirang text-lg text-[#0b0d06]">
               {drawn.card.name_en}
             </p>
           </div>
         </div>
 
-        {/* ── 뒷면: 해석 텍스트 (앞면과 동일 크기) ── */}
+        {/* ── 뒷면: 해석 텍스트 ── */}
         <div
-          className="backface-hidden absolute inset-0 w-full overflow-hidden rounded-[14px] bg-[#1a1730] p-5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]"
+          className="backface-hidden absolute inset-0 w-full overflow-hidden rounded-[14px] bg-white p-2.5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]"
           style={{ transform: "rotateY(180deg)" }}
         >
-          <div className="flex h-full flex-col">
+          <div className="relative flex h-full flex-col border border-[#816444] bg-[#242020] p-3">
+            {/* 장식 패턴 배경 */}
+            <img
+              src="/characters/card-back-ornament.png"
+              alt=""
+              className="pointer-events-none absolute inset-0 m-auto h-full w-full object-contain opacity-20"
+            />
+
             {/* 상단: 위치 + 카드명 */}
-            <div className="mb-3 flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#fb0]">
+            <div className="relative z-10 mb-2 flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#c9a989]">
                 {POSITION_LABELS[drawn.position]}
               </span>
               <span className="text-xs font-medium text-foreground/60">
                 {drawn.card.name_ko}
               </span>
-              <span className="text-[10px] text-muted">
+              <span className="text-[10px] text-[#626680]">
                 {drawn.orientation === "upright" ? "정위치" : "역위치"}
               </span>
             </div>
 
-            <div className="mb-3 h-px bg-primary/20" />
+            <div className="relative z-10 mb-2 h-px bg-[#c9a989]/20" />
 
-            {/* 해석 텍스트 */}
-            <div className="flex-1 overflow-y-auto">
-              <p className="text-[14px] leading-relaxed text-foreground/85">
+            {/* 해석 텍스트 — 손글씨 폰트 */}
+            <div className="relative z-10 flex-1 overflow-y-auto">
+              <p className="font-haesomchae text-xl leading-relaxed text-foreground/85">
                 {interpretation}
               </p>
             </div>
 
-            <p className="mt-3 text-center text-[10px] text-muted/40">
+            <p className="relative z-10 mt-2 text-center text-[10px] text-[#848484]/40">
               탭하여 카드 보기
             </p>
           </div>
@@ -151,7 +158,7 @@ function CardFallback({
   orientation: Orientation;
 }) {
   return (
-    <div className="flex aspect-[9/14] flex-col items-center justify-center border border-[#222124] bg-gradient-to-br from-indigo-950 to-violet-950 text-center">
+    <div className="flex aspect-[9/14] flex-col items-center justify-center border border-[#0b0d06] bg-gradient-to-br from-indigo-950 to-violet-950 text-center">
       <span className="text-[9px] uppercase text-white/25">
         {card.arcana === "major"
           ? `${card.number}`
@@ -308,46 +315,30 @@ export default function ResultPage() {
   const otherTeller = OTHER_TELLER_NAMES[category];
 
   return (
-    <main className="relative mx-auto min-h-dvh max-w-md overflow-hidden">
+    <main className="relative mx-auto min-h-dvh max-w-md overflow-hidden bg-[#d1d1cd]">
       <div className="relative z-10">
-        {/* ── 캐릭터 손 (손끝만 노출, Figma 47:53 기준) ── */}
+        {/* ── 캐릭터 손 (손끝이 카드와 50px 겹침) ── */}
         <div
-          className="pointer-events-none relative overflow-hidden"
-          style={{ width: 300, height: 180, marginLeft: "calc(50% - 200px)" }}
+          className="pointer-events-none relative z-20 overflow-hidden"
+          style={{ width: 321, height: 202, marginLeft: 11, marginBottom: -50 }}
         >
           <motion.div
             className="absolute"
             style={{
-              width: 300,
-              top: -210,
+              width: 217,
+              top: -222,
+              left: 70,
               rotate: handRotate,
               transformOrigin: "50% 0%",
             }}
           >
-            {/* Shadow — rotate(-11deg), 손 뒤 레이어 */}
-            <img
-              src="/characters/table/hands_shadow.png"
-              alt=""
-              className="absolute z-0 w-[200px] opacity-40"
-              style={{ transform: "rotate(-11deg)", left: 15, top: 5 }}
-            />
-            {/* Hand — 회전 없음, shadow 오른쪽 오프셋 */}
             <img
               src="/characters/table/hands.png"
               alt=""
-              className="absolute z-10 w-[200px]"
-              style={{ left: 55, top: 10 }}
+              className="w-full"
             />
           </motion.div>
         </div>
-
-        {/* ── 제목 ── */}
-        <p className="mb-1 text-center text-xs font-medium uppercase tracking-widest text-muted">
-          오늘의 카드 스프레드
-        </p>
-        <p className="mb-4 text-center text-[10px] text-muted/60">
-          탭하여 카드 결과보기
-        </p>
 
         {/* ── 카드 캐러셀 (스와이프/휠) ── */}
         <div
@@ -382,80 +373,101 @@ export default function ResultPage() {
                 onClick={() => setCurrentIndex(i)}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === currentIndex
-                    ? "w-6 bg-accent-gold"
-                    : "w-1.5 bg-muted/30"
+                    ? "w-6 bg-white"
+                    : "w-1.5 bg-white/30"
                 }`}
               />
             ))}
           </div>
         </div>
 
+        {/* ── 제목 (캐러셀 아래) ── */}
+        <p className="mt-4 text-center text-xs font-medium uppercase tracking-widest text-[#242020]">
+          오늘의 카드 스프레드
+        </p>
+        <p className="mb-2 text-center text-[10px] text-[#242020]/40">
+          탭하여 카드 결과보기
+        </p>
+
         {/* ── 하단 컨텐츠 ── */}
         <div className="px-4 pt-6">
-          {/* 스토리 (카드의 흐름) */}
-          {reading.story && (
-            <motion.div
-              className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-primary-light/60">
-                카드의 흐름
-              </p>
-              <p className="text-sm leading-relaxed text-foreground/80">
-                {reading.story}
-              </p>
-            </motion.div>
-          )}
-
-          {/* 핵심 메시지 */}
+          {/* 스토리 + 핵심 메시지 통합 박스 */}
           <motion.div
-            className="mb-6 flex flex-col items-center gap-2 rounded-2xl border border-accent-gold/20 bg-accent-gold/5 px-6 py-4"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <HandDrawnBorder className="mb-6 px-6 py-4" bg="white">
+              {reading.story && (
+                <>
+                  <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-widest text-[#c9a989]">
+                    카드의 흐름
+                  </p>
+                  <p className="mb-4 text-sm leading-relaxed text-[#0c0a09]">
+                    {reading.story}
+                  </p>
+                </>
+              )}
+
+              {/* 핵심 메시지 — 검정 pill */}
+              <div className="rounded-[36px] border border-[#c9a989]/20 bg-[#09090c] px-4 py-4">
+                <p className="text-center text-xs font-medium uppercase tracking-[1.2px] text-[#c9a989]">
+                  오늘의 핵심 메시지
+                </p>
+                <p className="mt-2 text-center text-base font-semibold leading-relaxed text-[#dfb766]">
+                  ✨ {reading.keyMessage}
+                </p>
+              </div>
+            </HandDrawnBorder>
+          </motion.div>
+
+          {/* 세컨드 오피니언 + 보너스 카드 (2컬럼) */}
+          <motion.div
+            className="mb-6 flex gap-8 px-2.5"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
           >
-            <p className="text-xs font-medium uppercase tracking-[1.2px] text-accent-gold/60">
-              오늘의 핵심 메시지
-            </p>
-            <p className="w-full text-base font-semibold leading-relaxed text-accent-gold">
-              ✨ {reading.keyMessage}
-            </p>
-            <p className="text-xs font-medium uppercase tracking-[1.2px] text-accent-gold/60">
-              오늘의 핵심 메시지
-            </p>
+            {/* 왼쪽: 세컨드 오피니언 */}
+            <div className="flex flex-1 flex-col items-center gap-2.5">
+              {!secondOpinion ? (
+                <>
+                  <p className="text-center font-haesomchae text-base">
+                    <span className="text-[#5f6579]">🩷 </span>
+                    <span className="text-[#ff7789]">{otherTeller.name}</span>
+                    <span className="text-[#655545]">의 의견도 들어볼까요?</span>
+                  </p>
+                  <button
+                    onClick={handleSecondOpinion}
+                    disabled={secondLoading}
+                    className="w-full rounded-full border border-pink-400/40 bg-pink-400/60 py-3 text-sm font-bold text-white/90 shadow-[0px_0px_3.4px_0.7px_rgba(139,92,246,0.03)] transition-colors hover:bg-pink-400/80 disabled:opacity-50"
+                  >
+                    {secondLoading ? "해석 중..." : `🩷 ${otherTeller.name} 해석 보기`}
+                  </button>
+                  <p className="text-[10px] text-[#17181b]/40">
+                    광고 시청 후 이용 가능 (준비 중)
+                  </p>
+                </>
+              ) : (
+                <div className="w-full rounded-2xl border border-pink-400/20 bg-pink-400/5 px-4 py-3">
+                  <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-pink-400/60">
+                    {otherTeller.icon} {otherTeller.name}의 다른 관점
+                  </p>
+                  <p className="font-haesomchae text-base leading-relaxed text-[#0c0a09]">
+                    {secondOpinion}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* 오른쪽: 보너스 카드 */}
+            <div className="flex flex-1 flex-col items-center gap-2.5">
+              <BonusCardCTA
+                excludeCardIds={drawnCards.map((d) => d.card.id)}
+                deckStyle={deckStyle}
+              />
+            </div>
           </motion.div>
-
-          {/* 세컨드 오피니언 */}
-          {!secondOpinion && (
-            <SecondOpinionCTA
-              currentCategory={category}
-              onRequest={handleSecondOpinion}
-              disabled={secondLoading}
-            />
-          )}
-          {secondOpinion && (
-            <motion.div
-              className="mt-6 rounded-2xl border border-accent-rose/20 bg-accent-rose/5 px-5 py-4"
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-accent-rose/60">
-                {otherTeller.icon} {otherTeller.name}의 다른 관점
-              </p>
-              <p className="text-sm leading-relaxed text-foreground/80">
-                {secondOpinion}
-              </p>
-            </motion.div>
-          )}
-
-          {/* 보너스 카드 */}
-          <BonusCardCTA
-            excludeCardIds={drawnCards.map((d) => d.card.id)}
-            deckStyle={deckStyle}
-          />
 
           {/* 공유 */}
           <ShareButtons
@@ -474,7 +486,7 @@ export default function ResultPage() {
           >
             <button
               onClick={() => router.push("/?phase=select")}
-              className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-foreground"
+              className="text-xs text-[#626680] underline underline-offset-4 transition-colors hover:text-[#242020]"
             >
               점술사 선택으로 돌아가기
             </button>

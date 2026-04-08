@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "cd \"C:/Users/unee0/project/Daily tarrot\" && npm run dev &",
+        "timeout": 5000
+      }
+    ]
+  }
+}

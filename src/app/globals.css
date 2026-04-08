@@ -64,3 +64,16 @@ body {
 .font-kirang {
   font-family: 'BM Kirang Haerang', cursive;
 }
+
+/* 온글잎 해솜체 — 손글씨 해석 텍스트용 */
+@font-face {
+  font-family: 'OngleipHaesom';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/Hesom.woff') format('woff');
+  font-weight: normal;
+  font-display: swap;
+}
+
+.font-haesomchae {
+  font-family: 'OngleipHaesom', 'Pretendard Variable', sans-serif;
+}
+
