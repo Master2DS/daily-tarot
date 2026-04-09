@@ -91,7 +91,7 @@ export default function ShareButtons({
       animate={{ opacity: 1 }}
       transition={{ delay: 1.2 }}
     >
-      <p className="text-center font-haesomchae text-base text-[#626680]">결과를 공유해보세요</p>
+      <p className="text-center text-xs text-[#626680]">결과를 공유해보세요</p>
 
       {/* 이미지 저장 */}
       {reading && (

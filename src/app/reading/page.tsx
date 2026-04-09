@@ -3,8 +3,10 @@
 import { Suspense, useState, useCallback, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Category, DeckStyle, DrawnCard, ThreeCardReadingResponse } from "@/types";
+import type { Category, DeckStyle, DrawnCard, ThreeCardReadingResponse, SpreadPosition } from "@/types";
+import { POSITION_LABELS } from "@/types";
 import { drawThreeCards, getSpreadCount } from "@/lib/card-logic";
+import CardBack from "@/components/reading/CardBack";
 import { canDrawToday, recordMainReading } from "@/lib/daily-limit";
 import CardSpread from "@/components/reading/CardSpread";
 import ThreeCardFlip from "@/components/reading/ThreeCardFlip";
@@ -182,6 +184,38 @@ function ReadingContent() {
       </div>
 
       <BackgroundOverlay active={phase !== "spread"} />
+
+      {/* 선택된 카드 — 화면 최상단 고정, 3칸 그리드 */}
+      {phase === "spread" && selectedIndices.length > 0 && (
+        <div className="fixed left-0 right-0 top-[100px] z-[60] flex justify-center gap-[20px]">
+          {(["past", "present", "future"] as const).map((pos, slotIdx) => {
+            const cardIdx = selectedIndices[slotIdx];
+            const hasCard = cardIdx !== undefined;
+
+            return (
+              <div key={pos} className="flex flex-col items-center">
+                <p className={`mb-1 text-[11px] font-bold uppercase tracking-widest text-accent-gold/80 ${hasCard ? "opacity-100" : "opacity-30"}`}>
+                  {POSITION_LABELS[pos]}
+                </p>
+                {hasCard ? (
+                  <motion.button
+                    className="w-[100px]"
+                    initial={{ opacity: 0, y: 40, scale: 0.5 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    whileTap={{ scale: 0.93 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                    onClick={() => !allSelected && handleCardDeselect(cardIdx)}
+                  >
+                    <CardBack deckStyle={deckStyle} detailed />
+                  </motion.button>
+                ) : (
+                  <div className="aspect-[9/16] w-[100px] rounded-lg border border-dashed border-amber-300/30" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* 뒤로가기 버튼 */}
       {phase === "spread" && (

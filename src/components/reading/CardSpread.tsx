@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import type { DeckStyle } from "@/types";
+import type { DeckStyle, SpreadPosition } from "@/types";
+import { POSITION_LABELS } from "@/types";
 import CardBack from "./CardBack";
 
 interface CardSpreadProps {
@@ -14,7 +15,6 @@ interface CardSpreadProps {
   onDeselect: (index: number) => void;
 }
 
-const POSITION_LABELS = ["과거", "현재", "미래"];
 const TOTAL_ARC = 300;
 const ARC_RADIUS = 350;
 const VISIBLE_ARC = 140;
@@ -258,35 +258,7 @@ export default function CardSpread({
         </motion.div>
       )}
 
-      {/* 선택된 카드 — 뉘임 밖, 상단에 정면으로 표시 (클릭으로 취소) */}
-      {selectedIndices.length > 0 && (
-        <div className="absolute -top-[280px] left-0 right-0 z-[60] flex justify-center gap-3">
-          {selectedIndices.map((cardIdx, order) => (
-            <motion.button
-              key={cardIdx}
-              className="flex flex-col items-center"
-              initial={{ opacity: 0, y: 100, scale: 0.5 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20, delay: order * 0.1 }}
-              onClick={() => !allSelected && onDeselect(cardIdx)}
-              title="다시 누르면 선택 취소"
-            >
-              <div className="relative w-[80px]">
-                <CardBack deckStyle={deckStyle} detailed />
-                {!allSelected && (
-                  <div className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500/80 text-[8px] text-white">
-                    ✕
-                  </div>
-                )}
-              </div>
-              <span className="mt-1.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
-                {POSITION_LABELS[order]}
-              </span>
-            </motion.button>
-          ))}
-        </div>
-      )}
+      {/* 선택 카드 표시는 reading/page.tsx로 이동 */}
 
       {/* 부채꼴 카드 — 뉘임 적용 */}
       <div

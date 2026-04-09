@@ -38,7 +38,7 @@ export default function BonusCardCTA({
       {!bonusCard ? (
         <motion.div
           key="cta"
-          className="flex flex-col items-center gap-2.5"
+          className="flex w-full flex-col items-center gap-2.5"
           exit={{ opacity: 0, scale: 0.95 }}
         >
           <p className="text-center font-haesomchae text-base text-[#655545]">
@@ -46,7 +46,7 @@ export default function BonusCardCTA({
           </p>
           <button
             onClick={handleDraw}
-            className="w-full rounded-full border border-green-500/40 bg-green-500/60 py-3 text-sm font-bold text-white/90 shadow-[0px_0px_3.4px_0.7px_rgba(139,92,246,0.03)] transition-colors hover:bg-green-500/80"
+            className="w-full rounded-full border border-[rgba(80,155,16,0.4)] bg-[#7fc550] py-3 text-sm font-bold text-white/90 shadow-[0px_0px_3.4px_0.7px_rgba(139,92,246,0.03)] transition-colors hover:bg-[#6db344]"
           >
             🍀 행운 카드 뽑기
           </button>
