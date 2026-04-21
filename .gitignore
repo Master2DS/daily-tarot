@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 대형 에셋 (별도 스토리지 관리)
+/character/
+/public/cards/
+/public/characters/
+
+# 참조 프로젝트 (외부)
+/ref/
+
+# bkit 런타임 상태
+/.bkit/runtime/
+/.bkit/snapshots/
+
+# 로컬 설정
+.nano-banana-config.json
+/.claude/settings.local.json

@@ -41,10 +41,8 @@ function getCardImagePath(
   card: TarotCard,
   deckStyle: DeckStyle,
 ): string | null {
-  if (card.arcana === "major") {
-    return `/cards/${deckStyle}/major_${String(card.number).padStart(2, "0")}.png`;
-  }
-  return null;
+  if (deckStyle !== "dark") return null;
+  return `/cards/${deckStyle}/${card.id}.png`;
 }
 
 /* ── 결과 카드 (3D 플립: 앞면=카드, 뒷면=해석) ── */
@@ -73,14 +71,11 @@ function ResultCard({
       >
         {/* ── 앞면: 카드 이미지 ── */}
         <div className="backface-hidden relative w-full overflow-hidden rounded-[14px] bg-white p-2.5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]">
-          {/* 위치 배지 — 카드 중앙, 배경 흐림 */}
+          {/* 리딩 안내 배지 — 카드 중앙, 배경 흐림 */}
           <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-            <div className="flex items-center gap-1.5 rounded-full border-[0.5px] border-white/20 bg-[rgba(47,47,47,0.5)] px-4 py-1.5 shadow-[0px_10px_10px_rgba(0,0,0,0.25)] backdrop-blur-[5px]">
-              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#c9a989]">
-                {POSITION_LABELS[drawn.position]}
-              </span>
-              <span className="text-xs font-black text-white">
-                {drawn.card.name_ko}
+            <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border-[0.5px] border-white/20 bg-[rgba(47,47,47,0.5)] px-4 py-1.5 shadow-[0px_10px_10px_rgba(0,0,0,0.25)] backdrop-blur-[5px]">
+              <span className="font-pretendard whitespace-nowrap text-xs font-black text-white">
+                뒤집어 리딩을 보세요
               </span>
             </div>
           </div>
@@ -109,39 +104,44 @@ function ResultCard({
           className="backface-hidden absolute inset-0 w-full overflow-hidden rounded-[14px] bg-white p-2.5 shadow-[-2px_4px_4px_rgba(0,0,0,0.25)]"
           style={{ transform: "rotateY(180deg)" }}
         >
-          <div className="relative flex h-full flex-col border border-[#816444] p-3">
-            {/* 장식 패턴 배경 — Figma: #816444 + ornament hard-light + 반투명 오버레이 */}
-            <div className="pointer-events-none absolute inset-0 bg-[#816444]" />
-            <img
-              src="/characters/card-back-ornament.png"
-              alt=""
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-hard-light"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-black/50" />
+          <div className="relative flex h-full flex-col overflow-hidden border border-[#816444] p-3">
+            {/* 배경: 앞면 카드 이미지 blur + 검정 오버레이 */}
+            {imagePath && !imgError ? (
+              <img
+                src={imagePath}
+                alt=""
+                className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-sm ${drawn.orientation === "reversed" ? "rotate-180" : ""}`}
+              />
+            ) : (
+              <div className="pointer-events-none absolute inset-0 bg-[#816444]" />
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-black/40" />
 
-            {/* 상단: 위치 + 카드명 */}
-            <div className="relative z-10 mb-2 flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[1px] text-[#c9a989]">
+            {/* 상단: 위치 + 정/역 (작게) — 60px 아래로 */}
+            <div className="relative z-10 mt-[60px] flex items-center justify-center gap-2">
+              <span className="font-pretendard text-[10px] font-black uppercase tracking-[1px] text-[#c9a989]">
                 {POSITION_LABELS[drawn.position]}
               </span>
-              <span className="text-xs font-medium text-[#e8e4f0]/60">
-                {drawn.card.name_ko}
-              </span>
-              <span className="text-[10px] text-[#626680]">
+              <span className="font-pretendard text-[10px] text-[#c9a989]/60">
                 {drawn.orientation === "upright" ? "정위치" : "역위치"}
               </span>
             </div>
 
+            {/* 카드 이름 — 크고 중앙 */}
+            <h3 className="font-pretendard relative z-10 mb-2 mt-1 text-center text-2xl font-bold text-white">
+              {drawn.card.name_ko}
+            </h3>
+
             <div className="relative z-10 mb-2 h-px bg-[#c9a989]/20" />
 
-            {/* 해석 텍스트 — 손글씨 폰트 */}
+            {/* 해석 텍스트 — Pretendard */}
             <div className="relative z-10 flex-1 overflow-y-auto">
-              <p className="font-haesomchae text-xl leading-relaxed text-[#e8e4f0]/85">
+              <p className="font-pretendard text-xs leading-relaxed text-[#e8e4f0]/85">
                 {interpretation}
               </p>
             </div>
 
-            <p className="relative z-10 mt-2 text-center text-[10px] text-[#848484]/40">
+            <p className="font-pretendard relative z-10 mt-2 text-center text-[10px] text-[#848484]/40">
               탭하여 카드 보기
             </p>
           </div>

@@ -22,6 +22,8 @@ interface Particle {
 const deckPalettes: Record<DeckStyle, string[]> = {
   art_nouveau: ["#f5c542", "#c9a227", "#8b5cf6", "#a78bfa", "#ffffff"],
   pastel: ["#f472b6", "#a78bfa", "#67e8f9", "#fda4af", "#ffffff"],
+  minimal: ["#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#ffffff"],
+  dark: ["#78716c", "#a8a29e", "#57534e", "#d6d3d1", "#ffffff"],
 };
 
 export default function ParticleEffect({

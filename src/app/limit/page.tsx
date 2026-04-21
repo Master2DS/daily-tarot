@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { getResetTimeMs, getTodayReading } from "@/lib/daily-limit";
 import { getCardById } from "@/data/tarot-cards";
+import { trackDailyLimitReached } from "@/lib/analytics";
 
 function formatTime(ms: number): string {
   const hours = Math.floor(ms / (1000 * 60 * 60));
@@ -19,6 +20,7 @@ export default function LimitPage() {
   const [todayCard, setTodayCard] = useState<string | null>(null);
 
   useEffect(() => {
+    trackDailyLimitReached();
     const todayData = getTodayReading();
     if (todayData) {
       const card = getCardById(todayData.cardId);

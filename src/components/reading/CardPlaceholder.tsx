@@ -35,13 +35,11 @@ const deckColors: Record<DeckStyle, { bg: string; accent: string; text: string }
 
 /**
  * 카드 이미지 경로를 반환. 이미지가 없으면 null.
- * 현재 dark 덱 메이저 아르카나만 이미지 존재.
+ * 카드 id가 `{suit_or_major}_{NN}` 형식이라 그대로 파일명으로 사용.
  */
 function getCardImagePath(card: TarotCard, deckStyle: DeckStyle): string | null {
-  if (card.arcana === "major") {
-    return `/cards/${deckStyle}/major_${String(card.number).padStart(2, "0")}.png`;
-  }
-  return null;
+  if (deckStyle !== "dark") return null;
+  return `/cards/${deckStyle}/${card.id}.png`;
 }
 
 export default function CardPlaceholder({

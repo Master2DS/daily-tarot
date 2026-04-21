@@ -3,7 +3,7 @@
 export type Arcana = 'major' | 'minor';
 export type Suit = 'wands' | 'cups' | 'swords' | 'pentacles';
 export type Element = 'fire' | 'water' | 'air' | 'earth';
-export type DeckStyle = 'art_nouveau' | 'pastel';
+export type DeckStyle = 'art_nouveau' | 'pastel' | 'minimal' | 'dark';
 export type Category = 'daily' | 'love' | 'career' | 'finance';
 export type Orientation = 'upright' | 'reversed';
 export type SpreadPosition = 'past' | 'present' | 'future';
